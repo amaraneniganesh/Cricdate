@@ -19,7 +19,7 @@ export default function SeriesDetail() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/series/overview/${sf}`)
+    fetch(`https://cricdate-bnd.onrender.com/api/series/overview/${sf}`)
       .then(res => res.json())
       .then(d => {
         setData(d);

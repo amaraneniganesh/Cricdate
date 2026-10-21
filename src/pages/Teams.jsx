@@ -20,7 +20,7 @@ export default function Teams() {
 
   useEffect(() => {
     if (!selectedKey) return;
-    fetch(`/api/teams/${selectedKey}`)
+    fetch(`https://cricdate-bnd.onrender.com/api/teams/${selectedKey}`)
       .then((res) => res.json())
       .then(setDetail);
   }, [selectedKey]);

@@ -68,7 +68,7 @@ export default function Stats() {
     });
     if (fetchMeta) q.set('meta', '1');
 
-    fetch(`/api/stats?${q.toString()}`)
+    fetch(`https://cricdate-bnd.onrender.com/api/stats?${q.toString()}`)
       .then(res => res.json())
       .then(d => {
         if (curReq !== reqCount.current) return;

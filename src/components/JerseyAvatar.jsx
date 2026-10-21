@@ -30,7 +30,7 @@ export function Shirt({ teamKey, code, extra = '' }) {
       {(!imgLoaded || imgFailed) && shirtSvg(code)}
       {teamKey && !imgFailed && (
         <img
-          src={`/api/img?jersey=${encodeURIComponent(teamKey)}`}
+          src={`https://cricdate-bnd.onrender.com/api/img?jersey=${encodeURIComponent(teamKey)}`}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -64,7 +64,7 @@ export default function PlayerJersey({ player, team }) {
         {(!headLoaded || headFailed) && <span>{initials}</span>}
         {playerKey && !headFailed && (
           <img
-            src={`/api/img?player=${encodeURIComponent(playerKey)}`}
+            src={`https://cricdate-bnd.onrender.com/api/img?player=${encodeURIComponent(playerKey)}`}
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"

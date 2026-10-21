@@ -37,7 +37,7 @@ export default function MatchDetail() {
     if (!matchKey) return;
     if (!silent) setLoading(true);
     try {
-      const res = await fetch(`/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`);
+      const res = await fetch(`https://cricdate-bnd.onrender.com/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`);
       const data = await res.json();
       setDetail(data);
     } catch (err) {

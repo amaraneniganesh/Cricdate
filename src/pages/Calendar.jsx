@@ -8,7 +8,7 @@ export default function Calendar() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch(`/api/series/fixtures?type=${type}`)
+    fetch(`https://cricdate-bnd.onrender.com/api/series/fixtures?type=${type}`)
       .then((res) => res.json())
       .then((d) => setCalendar(d.calendar || {}));
   }, [type]);

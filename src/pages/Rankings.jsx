@@ -16,7 +16,7 @@ export default function Rankings() {
   // Load front rankings (top 10)
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/rankings?play=${play}&gender=${gender}`)
+    fetch(`https://cricdate-bnd.onrender.com/api/rankings?play=${play}&gender=${gender}`)
       .then(res => res.json())
       .then(d => {
         setRankings(d.rankings || {});
@@ -30,7 +30,7 @@ export default function Rankings() {
     const cacheKey = `${play}-${gender}-${format}`;
     if (fullRankings[cacheKey]) return;
 
-    fetch(`/api/rankings/full?play=${play}&gender=${gender}&format=${FMT_ID[format]}`)
+    fetch(`https://cricdate-bnd.onrender.com/api/rankings/full?play=${play}&gender=${gender}&format=${FMT_ID[format]}`)
       .then(res => res.json())
       .then(d => {
         if (d.rows?.length) {
