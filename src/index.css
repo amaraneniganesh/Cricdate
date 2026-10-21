@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-geist: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-geist);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ball Delivery Chips */
+.ball {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  border: 1px solid #d4d4d4;
+  color: #666;
+}
+.dark .ball {
+  border-color: #333333;
+  color: #a1a1a1;
+}
+.ball.bw {
+  background: #e5484d !important;
+  border-color: #e5484d !important;
+  color: #fff !important;
+}
+.ball.b4 {
+  background: #0070f3 !important;
+  border-color: #0070f3 !important;
+  color: #fff !important;
+}
+.ball.b6 {
+  background: #7c3aed !important;
+  border-color: #7c3aed !important;
+  color: #fff !important;
+}
+.ball.br {
+  color: #171717;
+}
+.dark .ball.br {
+  color: #ededed;
+}
+
+/* Composite Player Head behind Jersey */
+.pj {
+  position: relative;
+  width: 60px;
+  height: 68px;
+  flex: none;
+  display: inline-block;
+}
+
+/* 1. Head sits behind (z-index: 1) and drops down into the collar */
+.pj-head {
+  position: absolute;
+  top: -2.8px;
+  left: 6.94px;
+  width: 44px;
+  height: 46px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  color: #666;
+}
+.pj-head img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+/* 2. Jersey sits on top (z-index: 2) so the collar covers the neck */
+.pj-shirt {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: 54px;
+  height: 54px;
+  z-index: 2;
+  pointer-events: none;
+}
+.pj-shirt svg,
+.pj-shirt img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pj-shirt.solo {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: 48px;
+  height: 48px;
+  z-index: 1;
+}
+.pj-shirt.solo.lg {
+  width: 64px;
+  height: 64px;
+}
