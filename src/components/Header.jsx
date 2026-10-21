@@ -29,7 +29,7 @@ export default function Header() {
         <div className="flex items-center justify-between h-14">
           <div className="flex items-center gap-2 font-semibold text-sm tracking-tight text-neutral-900 dark:text-neutral-100">
             <Activity className="w-4 h-4 text-black dark:text-white" />
-            <span>Amaraneni</span>
+            <span>CricDate</span>
           </div>
 
           <div className="flex items-center gap-1">
