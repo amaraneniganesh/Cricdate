@@ -28,7 +28,7 @@ export default function Matches() {
   const loadFixtures = async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const res = await fetch('`https://cricdate-bnd.onrender.com/api/fixtures/live');
+      const res = await fetch('https://cricdate-bnd.onrender.com/api/fixtures/live');
       const d = await res.json();
       setFixtures(d.fixtures || []);
     } catch (err) {
