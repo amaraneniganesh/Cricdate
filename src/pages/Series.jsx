@@ -9,7 +9,7 @@ export default function Series() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch('`https://cricdate-bnd.onrender.com/api/series/upcoming')
+    fetch('https://cricdate-bnd.onrender.com/api/series/upcoming')
       .then((res) => res.json())
       .then((d) => {
         setSeries(d.series || []);
