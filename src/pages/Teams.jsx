@@ -10,7 +10,7 @@ export default function Teams() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    fetch('/api/teams')
+    fetch('https://cricdate-bnd.onrender.com/api/teams')
       .then((res) => res.json())
       .then((d) => {
         setTeams(d.teams || []);
