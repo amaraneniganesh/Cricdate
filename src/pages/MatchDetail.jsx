@@ -134,42 +134,34 @@ export default function MatchDetail() {
     try {
       let data = null;
 
-      // 1. First try relative /api proxy
+      // 1. Direct deployed backend
       try {
-        const localRes = await fetch(
-          `/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`,
+        const prodRes = await fetch(
+          `https://cricdate-bnd.onrender.com/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`,
           { signal: AbortSignal.timeout(8000) }
         );
-        if (localRes.ok) {
-          const json = await localRes.json();
+        if (prodRes.ok) {
+          const json = await prodRes.json();
           if (json && !json.error && json.team1) {
             data = json;
           }
         }
       } catch { }
 
-      // 2. Direct localhost:5001 fallback
+      // 2. Relative /api proxy fallback
       if (!data) {
         try {
-          const directRes = await fetch(
-            `http://localhost:5001/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`,
+          const fallbackRes = await fetch(
+            `/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`,
             { signal: AbortSignal.timeout(8000) }
           );
-          if (directRes.ok) {
-            const json = await directRes.json();
+          if (fallbackRes.ok) {
+            const json = await fallbackRes.json();
             if (json && !json.error && json.team1) {
               data = json;
             }
           }
         } catch { }
-      }
-
-      // 3. Fallback to production remote if offline
-      if (!data) {
-        const res = await fetch(
-          `https://cricdate-bnd.onrender.com/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`
-        );
-        data = await res.json();
       }
 
       const sanitized = sanitizeDetail(data);

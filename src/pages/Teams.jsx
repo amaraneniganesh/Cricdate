@@ -69,7 +69,7 @@ export default function Teams() {
     let isMounted = true;
     const fetchTeamsList = async () => {
       try {
-        const res = await fetch('http://localhost:5001/api/teams');
+        const res = await fetch('https://cricdate-bnd.onrender.com/api/teams');
         if (res.ok) {
           const d = await res.json();
           if (!isMounted) return;
@@ -81,7 +81,7 @@ export default function Teams() {
       } catch {}
 
       try {
-        const res = await fetch('https://cricdate-bnd.onrender.com/api/teams');
+        const res = await fetch('/api/teams');
         if (res.ok) {
           const d = await res.json();
           if (!isMounted) return;
@@ -107,7 +107,7 @@ export default function Teams() {
 
     const fetchDetail = async () => {
       try {
-        const res = await fetch(`http://localhost:5001/api/teams/${encodeURIComponent(selectedKey)}`);
+        const res = await fetch(`https://cricdate-bnd.onrender.com/api/teams/${encodeURIComponent(selectedKey)}`);
         if (res.ok) {
           const d = await res.json();
           if (!isMounted) return;
@@ -121,7 +121,7 @@ export default function Teams() {
       } catch {}
 
       try {
-        const res = await fetch(`https://cricdate-bnd.onrender.com/api/teams/${encodeURIComponent(selectedKey)}`);
+        const res = await fetch(`/api/teams/${encodeURIComponent(selectedKey)}`);
         if (res.ok) {
           const d = await res.json();
           if (!isMounted) return;

@@ -309,10 +309,10 @@ export async function fetchPlayerOverview(playerKey) {
   const pf = String(playerKey || '').trim();
   if (!pf) throw new Error('Invalid player key');
 
-  // Try local backend first, then remote backend
+  // Try deployed backend first, then relative /api fallback
   const candidates = [
-    `http://localhost:5001/api/player/${encodeURIComponent(pf)}`,
     `https://cricdate-bnd.onrender.com/api/player/${encodeURIComponent(pf)}`,
+    `/api/player/${encodeURIComponent(pf)}`,
   ];
 
   for (const url of candidates) {

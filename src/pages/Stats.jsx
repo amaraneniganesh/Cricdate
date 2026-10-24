@@ -47,12 +47,19 @@ export default function Stats() {
 
   // Load tournament list on mount
   useEffect(() => {
-    fetch('/api/stats/tournaments')
+    fetch('https://cricdate-bnd.onrender.com/api/stats/tournaments')
       .then(res => res.json())
       .then(d => {
         if (d.tournaments?.length) setTournaments(d.tournaments);
       })
-      .catch(() => {});
+      .catch(() => {
+        fetch('/api/stats/tournaments')
+          .then(res => res.json())
+          .then(d => {
+            if (d.tournaments?.length) setTournaments(d.tournaments);
+          })
+          .catch(() => {});
+      });
   }, []);
 
   const loadStats = (fetchMeta = false) => {

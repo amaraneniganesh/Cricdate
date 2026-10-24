@@ -241,21 +241,24 @@ export default function Matches() {
 
     try {
       let data = null;
-      // 1. Try local backend first
       try {
-        const localRes = await fetch('http://localhost:5001/api/fixtures/live', {
-          signal: AbortSignal.timeout(3000),
+        const prodRes = await fetch('https://cricdate-bnd.onrender.com/api/fixtures/live', {
+          signal: AbortSignal.timeout(6000),
         });
-        if (localRes.ok) {
-          const json = await localRes.json();
+        if (prodRes.ok) {
+          const json = await prodRes.json();
           if (json && Array.isArray(json.fixtures)) data = json;
         }
       } catch {}
 
-      // 2. Fallback to production backend
       if (!data) {
-        const prodRes = await fetch('https://cricdate-bnd.onrender.com/api/fixtures/live');
-        data = await prodRes.json();
+        try {
+          const fallbackRes = await fetch('/api/fixtures/live');
+          if (fallbackRes.ok) {
+            const json = await fallbackRes.json();
+            if (json && Array.isArray(json.fixtures)) data = json;
+          }
+        } catch {}
       }
 
       setFixtures(data?.fixtures || []);

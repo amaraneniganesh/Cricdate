@@ -7,8 +7,9 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:5001',
+        target: 'https://cricdate-bnd.onrender.com',
         changeOrigin: true,
+        secure: false,
       },
     },
   },
