@@ -101,9 +101,163 @@ export function normalizeBowler(bw) {
   };
 }
 
+export function formatLiveAction(str) {
+  if (!str || typeof str !== 'string') return '';
+  const trimmed = str.replace(/^\^+/, '').trim();
+  const lower = trimmed.toLowerCase();
+
+  const ACTION_MAP = {
+    b: 'Ball',
+    ball: 'Ball',
+    bia: 'Ball in air',
+    air: 'Ball in air',
+    'ball in air': 'Ball in air',
+    'in the air': 'Ball in air',
+    o: 'Over',
+    ov: 'Over',
+    over: 'Over',
+    w: 'WICKET',
+    wkt: 'WICKET',
+    wicket: 'WICKET',
+    '1': '1 run',
+    '2': '2 runs',
+    '3': '3 runs',
+    '4': 'Four',
+    '6': 'Six',
+    nb: 'No Ball',
+    wd: 'Wide',
+    cd: 'Catch Drop',
+    lb: 'Lunch Break',
+    tb: 'Tea Break',
+    st: 'Stumps',
+    rain: 'Rain Delay',
+    db: 'Drinks Break',
+    ib: 'Innings Break',
+    e: 'Players Entering',
+    wmo: 'Wicket Maiden Over',
+    int: 'Interrupted',
+  };
+
+  if (ACTION_MAP[lower]) return ACTION_MAP[lower];
+
+  if (/^\d+$/.test(trimmed)) {
+    const num = parseInt(trimmed, 10);
+    if (num === 0) return 'Dot Ball';
+    if (num === 1) return '1 run';
+    if (num === 4) return 'Four';
+    if (num === 6) return 'Six';
+    return `${num} runs`;
+  }
+
+  return trimmed;
+}
+
+export function getLiveBallUpdate(detail) {
+  if (!detail) return null;
+
+  // 1. Check explicit currentBall
+  if (detail.currentBall) {
+    const raw = String(detail.currentBall).replace(/^\^+/, '').trim();
+    if (raw && !/^(live|completed|upcoming)$/i.test(raw)) return raw;
+  }
+
+  // 2. Check detail.statusText if it's a ball action
+  const rawStatus = String(detail.statusText || '').replace(/^\^+/, '').trim();
+  const lower = rawStatus.toLowerCase();
+  const isGeneric =
+    !rawStatus ||
+    lower === 'live' ||
+    lower === 'completed' ||
+    lower === 'upcoming' ||
+    lower === 'match center' ||
+    lower === 'stumps' ||
+    lower === 'innings break' ||
+    lower === 'lunch break' ||
+    lower === 'tea break' ||
+    lower === 'drinks break' ||
+    lower === 'rain delay';
+
+  if (!isGeneric) {
+    if (/^\d+$/.test(rawStatus)) return rawStatus;
+    if (/^(w|wkt|wicket)$/i.test(rawStatus)) return 'W';
+    if (/^(b|ball)$/i.test(rawStatus)) return 'BALL';
+    if (/^(bia|air|ball in air|in the air)$/i.test(rawStatus)) return 'BALL IN AIR';
+    if (/^(o|ov|over)$/i.test(rawStatus)) return 'OVER';
+    if (/^(wd|wide)$/i.test(rawStatus)) return 'WD';
+    if (/^(nb|no ball)$/i.test(rawStatus)) return 'NB';
+    if (/^(four|4 runs)$/i.test(rawStatus)) return '4';
+    if (/^(six|6 runs)$/i.test(rawStatus)) return '6';
+    if (/^\d+\s*runs?$/i.test(rawStatus)) return rawStatus.replace(/runs?/i, '').trim();
+    return rawStatus;
+  }
+
+  // 3. Fallback: Check ballFeeds
+  if (Array.isArray(detail.ballFeeds)) {
+    const ballItem = detail.ballFeeds.find((f) => f.kind === 'ball' && f.ballEvent);
+    if (ballItem && ballItem.ballEvent) {
+      const b = String(ballItem.ballEvent).replace(/^\^+/, '').trim();
+      if (ballItem.isWicket || b.toLowerCase() === 'w') return 'W';
+      return b;
+    }
+  }
+
+  // 4. Fallback: Check recentOvers
+  if (Array.isArray(detail.recentOvers) && detail.recentOvers.length > 0) {
+    const latestOver = detail.recentOvers[0];
+    if (Array.isArray(latestOver?.balls) && latestOver.balls.length > 0) {
+      const lastBallObj = latestOver.balls[latestOver.balls.length - 1];
+      if (lastBallObj?.ball) {
+        const b = String(lastBallObj.ball).replace(/^\^+/, '').trim();
+        if (lastBallObj.isWicket || b.toLowerCase() === 'w') return 'W';
+        return b;
+      }
+    }
+  }
+
+  // 5. Fallback: Check latestBallEvent
+  if (detail.latestBallEvent && detail.latestBallEvent.badge) {
+    const b = String(detail.latestBallEvent.badge).replace(/^\^+/, '').trim();
+    if (b && b !== '•' && b !== 'TIME') return b;
+  }
+
+  return null;
+}
+
+export function getBallStyle(ball) {
+  if (!ball) return 'default';
+  const clean = String(ball).toUpperCase().trim();
+  if (clean === 'W' || clean.includes('WICKET')) return 'wicket';
+  if (clean === '4' || clean.includes('FOUR')) return 'boundary';
+  if (clean === '6' || clean.includes('SIX')) return 'six';
+  if (clean === 'BALL IN AIR' || clean.includes('AIR')) return 'air';
+  if (clean === 'OVER' || clean.includes('OVER')) return 'over';
+  if (clean === 'WD' || clean === 'NB' || clean.includes('WIDE')) return 'extra';
+  if (/^\d+$/.test(clean)) return 'run';
+  return 'default';
+}
+
+export function getBallCaption(ball) {
+  if (!ball) return '';
+  const clean = String(ball).toUpperCase().trim();
+  if (clean === 'W' || clean.includes('WICKET')) return 'WICKET';
+  if (clean === '4' || clean.includes('FOUR')) return 'FOUR RUNS';
+  if (clean === '6' || clean.includes('SIX')) return 'SIX RUNS';
+  if (clean === 'BALL IN AIR' || clean.includes('AIR')) return 'BALL IN AIR';
+  if (clean === 'OVER' || clean.includes('OVER')) return 'OVER COMPLETE';
+  if (clean === 'WD') return 'WIDE BALL';
+  if (clean === 'NB') return 'NO BALL';
+  if (clean === '0') return 'DOT BALL';
+  if (clean === '1') return '1 RUN';
+  if (/^\d+$/.test(clean)) return `${clean} RUNS`;
+  return clean;
+}
+
 function sanitizeDetail(data) {
   if (!data) return data;
   const clone = { ...data };
+  if (clone.statusText) {
+    clone.statusText = formatLiveAction(clone.statusText);
+  }
   if (Array.isArray(clone.inningsCards)) {
     clone.inningsCards = clone.inningsCards.map((inn) => ({
       ...inn,
@@ -224,15 +378,78 @@ export default function MatchDetail() {
   });
 
   // Latest live event for broadcast ticker
-  const liveEvent = detail?.latestBallEvent || (detail?.ballFeeds && detail.ballFeeds.length > 0 ? {
-    over: detail.ballFeeds[0].over || '',
-    badge: detail.ballFeeds[0].isWicket ? 'W' : detail.ballFeeds[0].isSix ? '6' : detail.ballFeeds[0].isFour ? '4' : String(detail.ballFeeds[0].ballEvent || '•'),
-    badgeType: detail.ballFeeds[0].isWicket ? 'wicket' : detail.ballFeeds[0].isSix ? 'six' : detail.ballFeeds[0].isFour ? 'boundary' : 'dot',
-    label: detail.ballFeeds[0].isWicket ? 'WICKET!' : detail.ballFeeds[0].isSix ? 'SIX RUNS!' : detail.ballFeeds[0].isFour ? 'FOUR RUNS!' : 'Latest Delivery',
-    title: detail.ballFeeds[0].header || 'Latest Ball Event',
-    description: detail.ballFeeds[0].commentary || '',
-    score: detail.ballFeeds[0].score || '',
-  } : null);
+  const rawStatus = detail?.statusText || '';
+  const formattedStatus = formatLiveAction(rawStatus);
+  const liveBall = getLiveBallUpdate(detail);
+  const isLive = detail?.status === 'live';
+  const isBallAction = Boolean(
+    liveBall ||
+      (formattedStatus &&
+        /air|over|wicket|run|ball|four|six|wkt|no ball|wide|drop/i.test(formattedStatus))
+  );
+
+  const liveEvent =
+    detail?.latestBallEvent ||
+    (detail?.ballFeeds && detail.ballFeeds.length > 0
+      ? {
+          over: detail.ballFeeds[0].over || '',
+          badge: detail.ballFeeds[0].isWicket
+            ? 'W'
+            : detail.ballFeeds[0].isSix
+            ? '6'
+            : detail.ballFeeds[0].isFour
+            ? '4'
+            : String(detail.ballFeeds[0].ballEvent || '•'),
+          badgeType: detail.ballFeeds[0].isWicket
+            ? 'wicket'
+            : detail.ballFeeds[0].isSix
+            ? 'six'
+            : detail.ballFeeds[0].isFour
+            ? 'boundary'
+            : 'dot',
+          label: detail.ballFeeds[0].isWicket
+            ? 'WICKET!'
+            : detail.ballFeeds[0].isSix
+            ? 'SIX RUNS!'
+            : detail.ballFeeds[0].isFour
+            ? 'FOUR RUNS!'
+            : 'Latest Delivery',
+          title: detail.ballFeeds[0].header || 'Latest Ball Event',
+          description: detail.ballFeeds[0].commentary || '',
+          score: detail.ballFeeds[0].score || '',
+        }
+      : detail?.status === 'live' && formattedStatus && formattedStatus !== 'Live'
+      ? {
+          over: detail.currentOver || '',
+          badge:
+            formattedStatus.toUpperCase() === 'WICKET'
+              ? 'W'
+              : formattedStatus.toUpperCase() === 'FOUR'
+              ? '4'
+              : formattedStatus.toUpperCase() === 'SIX'
+              ? '6'
+              : '•',
+          badgeType: /wicket|wkt/i.test(formattedStatus)
+            ? 'wicket'
+            : /air/i.test(formattedStatus)
+            ? 'air'
+            : /over/i.test(formattedStatus)
+            ? 'over'
+            : /six/i.test(formattedStatus)
+            ? 'six'
+            : /four/i.test(formattedStatus)
+            ? 'boundary'
+            : /run/i.test(formattedStatus)
+            ? 'run'
+            : /ball/i.test(formattedStatus)
+            ? 'ball'
+            : 'dot',
+          label: formattedStatus.toUpperCase(),
+          title: `Live Match Action: ${formattedStatus}`,
+          description: `${detail.team1?.name || 'Side A'} vs ${detail.team2?.name || 'Side B'} — ${formattedStatus}`,
+          score: detail.team1?.score || detail.team2?.score || '',
+        }
+      : null);
 
   if (loading && !detail) {
     return (
@@ -352,17 +569,33 @@ export default function MatchDetail() {
             </div>
 
             {/* Center pillar */}
-            <div className="md:col-span-3 flex flex-col items-center text-center gap-3">
-              <div className="md-live-chip">
+            <div className="md:col-span-3 flex flex-col items-center text-center gap-2">
+              <div className={`md-live-chip ${isBallAction ? 'md-live-chip-action' : ''}`}>
                 <Radio className="w-3.5 h-3.5 md-flicker" />
-                <span>
-                  {detail.status === 'live' ? (detail.statusText || 'LIVE MATCH') : 'FULL TIME'}
+                <span className="font-bold tracking-wider">
+                  {isLive
+                    ? (liveBall ? (getBallCaption(liveBall) || 'BALL UPDATE') : (formattedStatus || 'LIVE MATCH'))
+                    : 'FULL TIME'}
                 </span>
               </div>
 
-              <div className="md-vs" aria-hidden="true">
-                <span>VS</span>
-              </div>
+              {isLive && liveBall ? (
+                <div className="md-center-ball-wrap my-1">
+                  <div
+                    className={`md-center-ball md-center-ball-${getBallStyle(liveBall)}`}
+                    key={liveBall}
+                  >
+                    <span>{liveBall}</span>
+                  </div>
+                  <div className="md-center-ball-caption">
+                    {getBallCaption(liveBall)}
+                  </div>
+                </div>
+              ) : (
+                <div className="md-vs" aria-hidden="true">
+                  <span>VS</span>
+                </div>
+              )}
 
               {detail.equation && (
                 <div className="md-equation">
@@ -419,9 +652,24 @@ export default function MatchDetail() {
           <div className={`md-ticker md-ticker-${liveEvent.badgeType || 'dot'}`}>
             <div className="flex-none">
               {liveEvent.badgeType === 'wicket' ? (
-                <span className="md-burst md-burst-red">
+                <span className="md-burst md-burst-red animate-pulse">
                   <ShieldAlert className="w-4 h-4" />
                   <span>WICKET!</span>
+                </span>
+              ) : liveEvent.badgeType === 'air' ? (
+                <span className="md-burst md-burst-red animate-pulse">
+                  <Radio className="w-4 h-4 md-flicker" />
+                  <span>BALL IN AIR</span>
+                </span>
+              ) : liveEvent.badgeType === 'over' ? (
+                <span className="md-burst md-burst-red">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{liveEvent.label}</span>
+                </span>
+              ) : liveEvent.badgeType === 'run' || liveEvent.badgeType === 'ball' ? (
+                <span className="md-burst md-burst-red">
+                  <Flame className="w-4 h-4" />
+                  <span>{liveEvent.label}</span>
                 </span>
               ) : liveEvent.badgeType === 'boundary' ? (
                 <span className="md-burst md-burst-cyan">
@@ -433,18 +681,13 @@ export default function MatchDetail() {
                   <Zap className="w-4 h-4" />
                   <span>SIX RUNS</span>
                 </span>
-              ) : liveEvent.badgeType === 'over' ? (
-                <span className="md-burst md-burst-gold">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{liveEvent.label}</span>
-                </span>
               ) : liveEvent.badgeType === 'break' ? (
                 <span className="md-burst md-burst-mute">
                   <Clock className="w-4 h-4" />
                   <span>{liveEvent.label}</span>
                 </span>
               ) : (
-                <span className="md-burst md-burst-mute">
+                <span className="md-burst md-burst-red">
                   <span className="md-dot md-dot-cyan" />
                   <span>{liveEvent.label}</span>
                 </span>
@@ -1790,6 +2033,16 @@ const MD_STYLES = `
   box-shadow: 0 0 24px -4px rgba(255,43,74,0.6), inset 0 0 12px rgba(255,43,74,0.25);
   text-transform: uppercase;
 }
+.md-live-chip-action {
+  background: rgba(255,43,74,0.35) !important;
+  border-color: rgba(255,43,74,0.95) !important;
+  box-shadow: 0 0 30px rgba(255,43,74,0.85), inset 0 0 14px rgba(255,43,74,0.4) !important;
+  animation: md-pulse-glow 1.4s ease-in-out infinite alternate;
+}
+@keyframes md-pulse-glow {
+  0% { transform: scale(1); box-shadow: 0 0 20px rgba(255,43,74,0.6); }
+  100% { transform: scale(1.05); box-shadow: 0 0 34px rgba(255,43,74,0.95); }
+}
 .md-live-chip svg { color: var(--md-red); }
 
 .md-vs {
@@ -1804,6 +2057,66 @@ const MD_STYLES = `
   content: 'VS'; position: absolute; inset: 0; z-index: -1;
   -webkit-text-stroke: 2px rgba(255,43,74,0.6); color: transparent;
   transform: translate(5px, 4px);
+}
+
+.md-center-ball-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+}
+.md-center-ball {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(64px, 8vw, 96px);
+  line-height: 0.88;
+  letter-spacing: 0.04em;
+  color: #fff;
+  filter: drop-shadow(0 0 24px rgba(255, 194, 61, 0.5));
+  animation: md-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.md-center-ball-run {
+  color: #fffbdf;
+  text-shadow: 0 0 32px rgba(255, 215, 0, 0.75), 0 0 12px rgba(255, 194, 61, 0.9);
+}
+.md-center-ball-boundary {
+  color: var(--md-cyan);
+  text-shadow: 0 0 34px var(--md-cyan), 0 0 14px #fff;
+}
+.md-center-ball-six {
+  color: var(--md-gold);
+  text-shadow: 0 0 34px var(--md-gold), 0 0 16px var(--md-amber);
+}
+.md-center-ball-wicket {
+  color: var(--md-red);
+  text-shadow: 0 0 34px var(--md-red), 0 0 16px #ff7b88;
+  animation: md-pulse-glow 0.8s ease-in-out infinite alternate;
+}
+.md-center-ball-air {
+  font-size: clamp(28px, 4vw, 44px) !important;
+  color: var(--md-red);
+  text-shadow: 0 0 32px var(--md-red);
+  letter-spacing: 0.12em;
+  animation: md-pulse-glow 0.8s ease-in-out infinite alternate;
+}
+.md-center-ball-over {
+  font-size: clamp(34px, 5vw, 54px) !important;
+  color: var(--md-gold);
+  text-shadow: 0 0 32px var(--md-gold);
+}
+.md-center-ball-extra {
+  font-size: clamp(48px, 6vw, 68px) !important;
+  color: #ffc23d;
+  text-shadow: 0 0 30px rgba(255, 194, 61, 0.8);
+}
+.md-center-ball-caption {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--md-gold);
+  margin-top: 4px;
 }
 
 .md-equation {
@@ -1823,9 +2136,11 @@ const MD_STYLES = `
 }
 @media (min-width: 768px) { .md-ticker { flex-wrap: nowrap; } }
 .md-ticker::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--md-dim); }
-.md-ticker-wicket::before { background: var(--md-red); box-shadow: 0 0 20px var(--md-red); }
+.md-ticker-wicket::before, .md-ticker-over::before, .md-ticker-air::before, .md-ticker-run::before, .md-ticker-ball::before {
+  background: var(--md-red); box-shadow: 0 0 20px var(--md-red);
+}
 .md-ticker-boundary::before { background: var(--md-cyan); box-shadow: 0 0 20px var(--md-cyan); }
-.md-ticker-six::before, .md-ticker-over::before { background: var(--md-gold); box-shadow: 0 0 20px var(--md-gold); }
+.md-ticker-six::before { background: var(--md-gold); box-shadow: 0 0 20px var(--md-gold); }
 .md-ticker-score {
   font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; color: var(--md-strong);
   padding-left: 16px; border-left: 1px solid var(--md-line-2);

@@ -118,7 +118,15 @@ function computeMatchEquation(match) {
     res.includes('break') ||
     res.includes('stumps') ||
     res.includes('lunch') ||
-    res.includes('tea')
+    res.includes('tea') ||
+    res.includes('air') ||
+    res.includes('over') ||
+    res.includes('run') ||
+    res.includes('ball') ||
+    res.includes('wicket') ||
+    res.includes('wkt') ||
+    res.includes('four') ||
+    res.includes('six')
   ) {
     return match.statusText;
   }
