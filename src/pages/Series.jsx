@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Trophy, Calendar } from 'lucide-react';
 import Badge from '../components/Badge';
 
 export default function Series() {
@@ -14,32 +14,71 @@ export default function Series() {
       .then((d) => {
         setSeries(d.series || []);
         setLoading(false);
-      });
+      })
+      .catch(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="text-xs text-neutral-500">Loading series…</div>;
+  if (loading) {
+    return (
+      <div className="space-y-6 md-rise">
+        <div className="h-8 w-60 md-skel rounded-md" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="h-44 md-skel" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      {series.map((s) => (
-        <div
-          key={s.sf}
-          onClick={() => navigate(`/series/${s.sf}`)}
-          className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600 bg-white dark:bg-black cursor-pointer transition-all flex flex-col justify-between"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <Badge status={s.status} />
-              <span className="text-[11px] font-mono text-neutral-400">{(s.formats || []).join(', ')}</span>
-            </div>
-            <h3 className="font-semibold text-sm mb-1">{s.title}</h3>
-            <p className="text-xs font-mono text-neutral-500">{s.startDate?.slice(0, 10)} → {s.endDate?.slice(0, 10)}</p>
-          </div>
-          <span className="text-xs font-medium text-neutral-900 dark:text-neutral-100 mt-4 flex items-center gap-1">
-            View standings & matches <ChevronRight className="w-3 h-3" />
-          </span>
+    <div className="space-y-6 md-rise">
+      {/* Header */}
+      <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+        <div>
+          <span className="md-label">TOURNAMENT ARCHIVE</span>
+          <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-[#f5f6ff] flex items-center gap-2.5">
+            <Trophy className="w-6 h-6 text-[#ffc23d]" />
+            <span>FEATURED & UPCOMING SERIES</span>
+          </h1>
         </div>
-      ))}
+        <span className="md-tag md-tag-cyan">
+          {series.length} TOURNAMENTS
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {series.map((s) => (
+          <div
+            key={s.sf}
+            onClick={() => navigate(`/series/${s.sf}`)}
+            className="md-card p-5 cursor-pointer flex flex-col justify-between group hover:border-[#1fe0ff]/50 transition-all"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-3 gap-2">
+                <Badge status={s.status} />
+                <span className="md-tag md-tag-gold font-mono text-[10px]">
+                  {(s.formats || []).join(' • ') || 'CRICKET'}
+                </span>
+              </div>
+              <h3 className="font-hud font-bold text-lg text-[#f5f6ff] group-hover:text-[#1fe0ff] transition-colors leading-snug line-clamp-2">
+                {s.title}
+              </h3>
+              <div className="flex items-center gap-1.5 text-xs font-mono text-[#7d8099] mt-3">
+                <Calendar className="w-3.5 h-3.5 text-[#ff2b4a]" />
+                <span>
+                  {s.startDate?.slice(0, 10)} → {s.endDate?.slice(0, 10)}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-4 mt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-hud font-bold uppercase tracking-wider text-[#7d8099] group-hover:text-[#1fe0ff] transition-colors">
+              <span>View Standings & Matches</span>
+              <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform text-[#1fe0ff]" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

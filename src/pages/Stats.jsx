@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { BarChart3, ChevronLeft, ChevronRight } from 'lucide-react';
 import SegmentControl from '../components/SegmentControl';
 import Flag from '../components/Flag';
 import PlayerJersey from '../components/JerseyAvatar';
@@ -155,7 +156,21 @@ export default function Stats() {
   const rows = getSortedRows();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 md-rise">
+      {/* Title */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
+        <div>
+          <span className="md-label">STATISTICAL RADAR // TOURNAMENT ARCHIVES</span>
+          <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-[#f5f6ff] flex items-center gap-2.5">
+            <BarChart3 className="w-6 h-6 text-[#1fe0ff]" />
+            <span>CRICKET STATS & RECORDS</span>
+          </h1>
+        </div>
+        <span className="md-tag md-tag-cyan font-mono">
+          PAGE {page}
+        </span>
+      </div>
+
       {/* Toolbar / Selectors */}
       <div className="flex flex-wrap items-center gap-3">
         <SegmentControl
@@ -182,15 +197,15 @@ export default function Stats() {
         <select
           value={tid}
           onChange={handleTournamentChange}
-          className="h-8 px-2.5 text-xs bg-white dark:bg-black border border-neutral-200 dark:border-neutral-800 rounded-md focus:outline-none focus:ring-1 focus:ring-neutral-400"
+          className="h-9 px-3 text-xs bg-[#0d0e17] text-[#f5f6ff] border border-white/[0.1] rounded-lg focus:outline-none focus:border-[#1fe0ff] font-hud font-bold uppercase tracking-wider"
         >
-          <optgroup label="Main Tournaments">
+          <optgroup label="Main Tournaments" className="bg-[#0d0e17]">
             {tournaments.filter(t => t.group !== 'more').map(t => (
               <option key={t.id} value={t.id}>{t.name}</option>
             ))}
           </optgroup>
           {tournaments.some(t => t.group === 'more') && (
-            <optgroup label="More">
+            <optgroup label="More Tournaments" className="bg-[#0d0e17]">
               {tournaments.filter(t => t.group === 'more').map(t => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
@@ -202,7 +217,7 @@ export default function Stats() {
           value={season}
           disabled={seasons.length === 0}
           onChange={handleSeasonChange}
-          className="h-8 px-2.5 text-xs bg-white dark:bg-black border border-neutral-200 dark:border-neutral-800 rounded-md disabled:opacity-40 focus:outline-none focus:ring-1 focus:ring-neutral-400"
+          className="h-9 px-3 text-xs bg-[#0d0e17] text-[#f5f6ff] border border-white/[0.1] rounded-lg disabled:opacity-40 focus:outline-none focus:border-[#1fe0ff] font-hud font-bold uppercase tracking-wider"
         >
           <option value="-1">All seasons</option>
           {seasons.map(s => (
@@ -214,54 +229,54 @@ export default function Stats() {
       </div>
 
       {/* Stats Table */}
-      <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-x-auto bg-white dark:bg-black">
+      <div className="md-panel overflow-x-auto">
         {loading && !data ? (
-          <div className="p-8 text-center text-xs text-neutral-500">Loading stats…</div>
+          <div className="p-12 text-center text-xs font-mono text-[#7d8099]">Analyzing statistical database…</div>
         ) : rows.length === 0 ? (
-          <div className="p-8 text-center text-xs text-neutral-500">No stats found for this selection.</div>
+          <div className="p-12 text-center text-xs font-mono text-[#7d8099]">No stats found for this selection.</div>
         ) : (
-          <table className="w-full text-left text-xs">
-            <thead className="bg-neutral-50 dark:bg-neutral-900 text-neutral-400 border-b border-neutral-200 dark:border-neutral-800 select-none">
+          <table className="w-full text-left text-xs font-hud">
+            <thead className="bg-white/[0.04] text-[#7d8099] font-mono text-[11px] uppercase tracking-wider border-b border-white/[0.08] select-none">
               <tr>
-                <th className="p-2.5 w-10 text-right cursor-pointer" onClick={() => handleSort('rank')}>
+                <th className="p-3 w-12 text-right cursor-pointer" onClick={() => handleSort('rank')}>
                   # {sortKey === 'rank' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                 </th>
-                <th className="p-2.5 cursor-pointer min-w-[200px]" onClick={() => handleSort('player')}>
+                <th className="p-3 cursor-pointer min-w-[200px]" onClick={() => handleSort('player')}>
                   Player {sortKey === 'player' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                 </th>
-                <th className="p-2.5 cursor-pointer min-w-[120px]" onClick={() => handleSort('team')}>
+                <th className="p-3 cursor-pointer min-w-[120px]" onClick={() => handleSort('team')}>
                   Team {sortKey === 'team' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                 </th>
                 {cols.map(([k, label]) => (
-                  <th key={k} className="p-2.5 text-right cursor-pointer" onClick={() => handleSort(k)}>
+                  <th key={k} className="p-3 text-right cursor-pointer" onClick={() => handleSort(k)}>
                     {label} {sortKey === k ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody className="divide-y divide-white/[0.06]">
               {rows.map(r => (
-                <tr key={r.rank}>
-                  <td className="p-2.5 text-right font-mono text-neutral-400">{r.rank}</td>
-                  <td className="p-2.5">
-                    <div className="flex items-center gap-2">
+                <tr key={r.rank} className="hover:bg-white/[0.02] transition-colors">
+                  <td className="p-3 text-right font-mono text-[#7d8099] font-bold">{r.rank}</td>
+                  <td className="p-3">
+                    <div className="flex items-center gap-2.5">
                       <PlayerJersey player={r.player} team={r.team} />
-                      <span className="font-medium text-neutral-800 dark:text-neutral-200">{r.player?.name}</span>
+                      <span className="font-bold text-sm text-[#f5f6ff]">{r.player?.name}</span>
                     </div>
                   </td>
-                  <td className="p-2.5">
+                  <td className="p-3">
                     {r.team ? (
                       <div className="flex items-center gap-2">
                         <Flag src={r.team.flag} name={r.team.name} size="w-4 h-4" />
-                        <span className="text-neutral-600 dark:text-neutral-300">{r.team.shortName || r.team.name}</span>
+                        <span className="font-mono text-xs text-[#c4c6d8]">{r.team.shortName || r.team.name}</span>
                       </div>
                     ) : '–'}
                   </td>
                   {cols.map(([k]) => (
                     <td
                       key={k}
-                      className={`p-2.5 text-right font-mono ${
-                        k === boldKey ? 'font-semibold text-neutral-900 dark:text-neutral-100' : 'text-neutral-600 dark:text-neutral-400'
+                      className={`p-3 text-right font-mono text-xs ${
+                        k === boldKey ? 'font-bold text-sm text-[#1fe0ff]' : 'text-[#c4c6d8]'
                       }`}
                     >
                       {r[k] ?? '–'}
@@ -275,22 +290,22 @@ export default function Stats() {
       </div>
 
       {/* Pager */}
-      <div className="flex justify-between items-center text-xs">
-        <span className="text-neutral-500 font-mono">Page {page} · click column headers to sort this page</span>
-        <div className="space-x-2">
+      <div className="flex justify-between items-center text-xs font-hud">
+        <span className="text-[#7d8099] font-mono">Page {page} · Click column headers to sort this page</span>
+        <div className="flex items-center gap-2">
           <button
             disabled={page <= 1}
             onClick={() => { setPage(p => p - 1); setSortKey(null); }}
-            className="px-3 py-1 border border-neutral-200 dark:border-neutral-800 rounded-md disabled:opacity-30 hover:bg-neutral-50 dark:hover:bg-neutral-900"
+            className="md-btn md-btn-ghost text-xs py-1 px-3 disabled:opacity-30"
           >
-            Previous
+            <ChevronLeft className="w-3.5 h-3.5 mr-1" /> Previous
           </button>
           <button
             disabled={!data?.hasMore}
             onClick={() => { setPage(p => p + 1); setSortKey(null); }}
-            className="px-3 py-1 border border-neutral-200 dark:border-neutral-800 rounded-md disabled:opacity-30 hover:bg-neutral-50 dark:hover:bg-neutral-900"
+            className="md-btn md-btn-ghost text-xs py-1 px-3 disabled:opacity-30"
           >
-            Next
+            Next <ChevronRight className="w-3.5 h-3.5 ml-1" />
           </button>
         </div>
       </div>

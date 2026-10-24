@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Trophy, Award, Crown } from 'lucide-react';
 import SegmentControl from '../components/SegmentControl';
 import Flag from '../components/Flag';
 import PlayerJersey from '../components/JerseyAvatar';
@@ -47,7 +49,21 @@ export default function Rankings() {
   const isPlayer = play !== 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 md-rise">
+      {/* Title */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
+        <div>
+          <span className="md-label">ICC GLOBAL RANKINGS // LEADERBOARDS</span>
+          <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-[#f5f6ff] flex items-center gap-2.5">
+            <Trophy className="w-6 h-6 text-[#ffc23d]" />
+            <span>CRICKET OFFICIAL RANKINGS</span>
+          </h1>
+        </div>
+        <span className="md-tag md-tag-gold font-mono">
+          {fullRankings[activeKey] ? `${rows.length} RANKED` : `TOP ${rows.length}`}
+        </span>
+      </div>
+
       {/* Segmented Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentControl
@@ -60,85 +76,122 @@ export default function Rankings() {
             { label: 'All-rounders', value: 3 },
           ]}
         />
-        <SegmentControl
-          value={gender}
-          onChange={setGender}
-          options={[
-            { label: 'Men', value: 0 },
-            { label: 'Women', value: 1 },
-          ]}
-        />
-        <SegmentControl
-          value={format}
-          onChange={setFormat}
-          options={[
-            { label: 'T20', value: 't20' },
-            { label: 'ODI', value: 'odi' },
-            { label: 'Test', value: 'test' },
-          ]}
-        />
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <SegmentControl
+            value={gender}
+            onChange={setGender}
+            options={[
+              { label: 'Men', value: 0 },
+              { label: 'Women', value: 1 },
+            ]}
+          />
+          <SegmentControl
+            value={format}
+            onChange={setFormat}
+            options={[
+              { label: 'T20', value: 't20' },
+              { label: 'ODI', value: 'odi' },
+              { label: 'Test', value: 'test' },
+            ]}
+          />
+        </div>
       </div>
 
       {/* Rankings Table */}
-      <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-x-auto bg-white dark:bg-black">
+      <div className="md-panel overflow-x-auto">
         {loading && !rows.length ? (
-          <div className="p-8 text-center text-xs text-neutral-500">Loading rankings…</div>
+          <div className="p-12 text-center text-xs font-mono text-[#7d8099]">Loading rankings intelligence…</div>
         ) : !rows.length ? (
-          <div className="p-8 text-center text-xs text-neutral-500">No rankings found for this selection.</div>
+          <div className="p-12 text-center text-xs font-mono text-[#7d8099]">No rankings found for this selection.</div>
         ) : (
-          <table className="w-full text-left text-xs">
-            <thead className="bg-neutral-50 dark:bg-neutral-900 text-neutral-400 border-b border-neutral-200 dark:border-neutral-800">
+          <table className="w-full text-left text-xs font-hud">
+            <thead className="bg-white/[0.04] text-[#7d8099] font-mono text-[11px] uppercase tracking-wider border-b border-white/[0.08]">
               <tr>
-                <th className="p-2.5 w-12 text-right">#</th>
-                <th className="p-2.5">{isPlayer ? 'Player' : 'Team'}</th>
-                <th className="p-2.5 text-right font-semibold">Rating</th>
-                {hasPoints && <th className="p-2.5 text-right">Points</th>}
-                {hasMatches && <th className="p-2.5 text-right">Matches</th>}
+                <th className="p-3 w-14 text-center">#</th>
+                <th className="p-3">{isPlayer ? 'Player' : 'Team'}</th>
+                <th className="p-3 text-right font-bold text-[#f5f6ff]">Rating</th>
+                {hasPoints && <th className="p-3 text-right">Points</th>}
+                {hasMatches && <th className="p-3 text-right">Matches</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-              {rows.map((r, i) => (
-                <tr key={i}>
-                  <td className="p-2.5 text-right font-mono text-neutral-400">{r.rank}</td>
-                  <td className="p-2.5">
-                    {isPlayer ? (
-                      <div className="flex items-center gap-2">
-                        <PlayerJersey player={r.player} team={r.team} />
-                        <div>
-                          <div className="font-medium text-neutral-800 dark:text-neutral-200">{r.player?.name}</div>
-                          {r.team && (
-                            <div className="text-[11px] font-mono text-neutral-400">{r.team.shortName || r.team.name}</div>
+            <tbody className="divide-y divide-white/[0.06]">
+              {rows.map((r, i) => {
+                const isTop1 = r.rank === 1 || r.rank === '1';
+                const isTop2 = r.rank === 2 || r.rank === '2';
+                const isTop3 = r.rank === 3 || r.rank === '3';
+                return (
+                  <tr key={i} className="hover:bg-white/[0.02] transition-colors">
+                    <td className="p-3 text-center font-mono font-bold">
+                      {isTop1 ? (
+                        <span className="md-tag md-tag-gold text-[11px] px-2">#1</span>
+                      ) : isTop2 ? (
+                        <span className="md-tag md-tag-cyan text-[11px] px-2">#2</span>
+                      ) : isTop3 ? (
+                        <span className="md-tag bg-[#ff8a1f]/20 text-[#ff8a1f] border border-[#ff8a1f]/40 text-[11px] px-2">#3</span>
+                      ) : (
+                        <span className="text-[#7d8099]">#{r.rank}</span>
+                      )}
+                    </td>
+                    <td className="p-3">
+                      {isPlayer ? (
+                        <div className="flex items-center gap-3">
+                          {r.player?.key ? (
+                            <Link
+                              to={`/player/${encodeURIComponent(r.player.key)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="transition-transform hover:scale-105"
+                              title={`View ${r.player.name}'s profile`}
+                            >
+                              <PlayerJersey player={r.player} team={r.team} />
+                            </Link>
+                          ) : (
+                            <PlayerJersey player={r.player} team={r.team} />
                           )}
+                          <div>
+                            {r.player?.key ? (
+                              <Link
+                                to={`/player/${encodeURIComponent(r.player.key)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold text-sm text-[#f5f6ff] hover:text-[#1fe0ff] transition-colors"
+                              >
+                                {r.player?.name}
+                              </Link>
+                            ) : (
+                              <div className="font-bold text-sm text-[#f5f6ff]">{r.player?.name}</div>
+                            )}
+                            {r.team && (
+                              <div className="text-[11px] font-mono text-[#7d8099] uppercase">{r.team.shortName || r.team.name}</div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Flag src={r.team?.flag} name={r.team?.name} size="w-5 h-5" />
-                        <span className="font-medium text-neutral-800 dark:text-neutral-200">{r.team?.name}</span>
-                      </div>
+                      ) : (
+                        <div className="flex items-center gap-2.5">
+                          <Flag src={r.team?.flag} name={r.team?.name} size="w-6 h-6" />
+                          <span className="font-bold text-sm text-[#f5f6ff]">{r.team?.name}</span>
+                        </div>
+                      )}
+                    </td>
+                    <td className="p-3 text-right font-mono font-bold text-base text-[#1fe0ff]">
+                      {r.rating ?? '–'}
+                    </td>
+                    {hasPoints && (
+                      <td className="p-3 text-right font-mono text-[#c4c6d8]">
+                        {r.points ?? '–'}
+                      </td>
                     )}
-                  </td>
-                  <td className="p-2.5 text-right font-mono font-semibold text-neutral-900 dark:text-neutral-100">
-                    {r.rating ?? '–'}
-                  </td>
-                  {hasPoints && (
-                    <td className="p-2.5 text-right font-mono text-neutral-600 dark:text-neutral-400">
-                      {r.points ?? '–'}
-                    </td>
-                  )}
-                  {hasMatches && (
-                    <td className="p-2.5 text-right font-mono text-neutral-600 dark:text-neutral-400">
-                      {r.matches ?? '–'}
-                    </td>
-                  )}
-                </tr>
-              ))}
+                    {hasMatches && (
+                      <td className="p-3 text-right font-mono text-[#7d8099]">
+                        {r.matches ?? '–'}
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
-      </div>
-      <div className="text-[11px] text-neutral-400 font-mono">
-        {fullRankings[activeKey] ? `${rows.length} ranked` : `Showing top ${rows.length}`}
       </div>
     </div>
   );
