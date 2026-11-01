@@ -1468,7 +1468,11 @@ export default function MatchDetail() {
                               <td className="text-right md-dim">{b.balls}</td>
                               <td className="text-right md-text-cyan">{b.fours}</td>
                               <td className="text-right md-text-gold">{b.sixes}</td>
-                              <td className="text-right md-dim">{b.sr}</td>
+                              <td className="text-right md-dim">
+                                {parseInt(b.balls, 10) > 0
+                                  ? ((parseInt(b.runs, 10) / parseInt(b.balls, 10)) * 100).toFixed(2)
+                                  : (b.sr || '0.00')}
+                              </td>
                             </tr>
                           ))}
                       </tbody>
