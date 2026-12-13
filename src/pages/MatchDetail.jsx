@@ -1169,47 +1169,11 @@ export default function MatchDetail() {
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-            {/* Left column */}
-            <div className="lg:col-span-7 space-y-7">
-
-              {detail.projectedScores && detail.projectedScores.rows?.length > 0 && (
-                <section className="md-panel p-5 sm:p-6 space-y-4">
-                  <SectionTitle icon={TrendingUp} accent="gold">Projected Score (RR Projections)</SectionTitle>
-                  <div className="md-table-wrap">
-                    <table className="md-table">
-                      <thead>
-                        <tr>
-                          <th>Run Rate</th>
-                          {(detail.projectedScores.rates || []).map((r, i) => (
-                            <th key={i} className="text-right">
-                              {r}{i === 0 ? '*' : ''}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {detail.projectedScores.rows.map((row, i) => (
-                          <tr key={i}>
-                            <td className="md-text-soft font-semibold">{row.overs} Overs</td>
-                            {row.scores.map((s, idx) => (
-                              <td key={idx} className="text-right md-mono font-bold md-text-strong">
-                                {s}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              )}
-            </div>
-
-            {/* Right column: commentary */}
-            <section className="lg:col-span-5 md-panel p-5 sm:p-6 space-y-4">
+            {/* Left column: commentary (adequate spacing) */}
+            <section className={`${detail.projectedScores?.rows?.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'} md-panel p-5 sm:p-6 space-y-4`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <SectionTitle icon={Radio} accent="red">Ball-by-Ball Commentary</SectionTitle>
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {[
                     { id: 'all', label: 'All' },
                     { id: 'wickets', label: 'Wickets' },
@@ -1444,6 +1408,41 @@ export default function MatchDetail() {
                 )}
               </div>
             </section>
+
+            {/* Right column: projected score */}
+            {detail.projectedScores && detail.projectedScores.rows?.length > 0 && (
+              <div className="lg:col-span-5 space-y-7">
+                <section className="md-panel p-5 sm:p-6 space-y-4">
+                  <SectionTitle icon={TrendingUp} accent="gold">Projected Score (RR Projections)</SectionTitle>
+                  <div className="md-table-wrap">
+                    <table className="md-table">
+                      <thead>
+                        <tr>
+                          <th>Run Rate</th>
+                          {(detail.projectedScores.rates || []).map((r, i) => (
+                            <th key={i} className="text-right">
+                              {r}{i === 0 ? '*' : ''}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {detail.projectedScores.rows.map((row, i) => (
+                          <tr key={i}>
+                            <td className="md-text-soft font-semibold">{row.overs} Overs</td>
+                            {row.scores.map((s, idx) => (
+                              <td key={idx} className="text-right md-mono font-bold md-text-strong">
+                                {s}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+            )}
           </div>
         </div>
         );
