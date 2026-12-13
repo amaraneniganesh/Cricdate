@@ -73,7 +73,7 @@ npm run build
      - **Value:** `https://your-backend-api.example.com` *(your deployed backend URL, without a trailing slash)*
 
 4. **SPA Routing**
-   - `public/_redirects` (`/* /index.html 200`) is already included so client-side routes (`/series`, `/calendar`, `/teams`, `/stats`, `/rankings`, `/matches/:id`, `/player/:id`) work on direct reload at `https://cricdate.pages.dev`.
+   - Cloudflare Pages automatically serves `index.html` for client-side routes (`/series`, `/calendar`, `/teams`, `/stats`, `/rankings`, `/matches/:id`, `/player/:id`) when no `404.html` is present (no `_redirects` rule needed).
 
 5. **Deploy**
    - Click **Save and Deploy**. Every push to `main` will automatically rebuild and publish to `https://cricdate.pages.dev`.
