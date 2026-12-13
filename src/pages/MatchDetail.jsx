@@ -761,11 +761,169 @@ export default function MatchDetail() {
           : [];
         const latestOver = sortedOvers[0];
 
+        // Current over ball-by-ball commentary for mobile unified view
+        const allBallFeeds = Array.isArray(detail.ballFeeds) ? detail.ballFeeds : [];
+        const firstBallWithOver = allBallFeeds.find((f) => f.over && f.kind !== 'over_summary');
+        const currentOverPrefix = firstBallWithOver ? String(firstBallWithOver.over).split('.')[0] : null;
+        const currentOverCommentary = currentOverPrefix
+          ? allBallFeeds
+              .filter((f) => f.kind !== 'over_summary' && String(f.over || '').split('.')[0] === currentOverPrefix)
+              .slice(0, 8)
+          : allBallFeeds.filter((f) => f.kind !== 'over_summary').slice(0, 6);
+
         return (
         <div key="live" className="space-y-7 md-rise">
-          {/* 1. PLAYERS CURRENTLY AT CREASE (SHOWN AT TOP) */}
+          {/* MOBILE-ONLY UNIFIED LIVE SCOREBOARD (Batters + Striker + Bowler + Current Over + Ball-by-Ball) */}
+          {(detail.activeBatters?.length > 0 || detail.currentBowler || latestOver || currentOverCommentary.length > 0) && (
+            <section className="md:hidden md-panel p-4 space-y-3.5">
+              {/* Card Header */}
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200 dark:border-zinc-800">
+                <div className="flex items-center gap-2">
+                  <Flame className="w-4 h-4 md-text-red" />
+                  <span className="font-bold text-xs uppercase tracking-wider md-text-strong">
+                    Live Crease &amp; Current Over
+                  </span>
+                </div>
+                {latestOver && (
+                  <span className="md-tag md-tag-cyan">
+                    Ov {latestOver.over}: {latestOver.runs} {latestOver.runs === 1 ? 'run' : 'runs'}
+                  </span>
+                )}
+              </div>
+
+              {/* Batters (Striker Clearly Highlighted) */}
+              {detail.activeBatters?.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-12 text-[10px] font-mono uppercase md-dim px-2">
+                    <span className="col-span-6">Batter</span>
+                    <span className="col-span-3 text-right">R (B)</span>
+                    <span className="col-span-3 text-right">SR</span>
+                  </div>
+                  {detail.activeBatters.map((b) => {
+                    const ballsNum = parseInt(b.balls, 10);
+                    const sr = ballsNum > 0 ? ((parseInt(b.runs, 10) / ballsNum) * 100).toFixed(1) : '–';
+                    return (
+                      <div
+                        key={b.id}
+                        className={`grid grid-cols-12 items-center px-2.5 py-2 rounded-lg text-xs ${
+                          b.onStrike
+                            ? 'bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60'
+                            : 'bg-neutral-50 dark:bg-zinc-900/60 border border-neutral-200 dark:border-zinc-800'
+                        }`}
+                      >
+                        <div className="col-span-6 flex items-center gap-1.5 min-w-0">
+                          {b.onStrike && (
+                            <Zap className="w-3.5 h-3.5 flex-none text-amber-600 dark:text-amber-400 fill-amber-500" />
+                          )}
+                          <Link
+                            to={`/player/${encodeURIComponent(b.id)}`}
+                            className="font-bold md-text-strong truncate hover:underline"
+                          >
+                            {b.name}
+                          </Link>
+                          {b.onStrike && (
+                            <span className="text-[9px] font-mono font-extrabold px-1 py-0.2 rounded bg-amber-500 text-white flex-none">
+                              *
+                            </span>
+                          )}
+                        </div>
+                        <div className="col-span-3 text-right font-mono font-bold md-text-strong">
+                          {b.runs}
+                          <span className="text-[10px] font-normal md-dim ml-0.5">({b.balls})</span>
+                        </div>
+                        <div className="col-span-3 text-right font-mono text-[11px] md-text-cyan">
+                          {sr}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Current Bowler */}
+              {detail.currentBowler && (
+                <div className="flex items-center justify-between px-2.5 py-2 rounded-lg bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 text-xs">
+                  <div className="min-w-0">
+                    <span className="text-[9px] font-mono uppercase md-text-cyan block">Bowler</span>
+                    <Link
+                      to={`/player/${encodeURIComponent(detail.currentBowler.id)}`}
+                      className="font-bold md-text-strong truncate block hover:underline"
+                    >
+                      {detail.currentBowler.name}
+                    </Link>
+                  </div>
+                  <div className="text-right font-mono flex-none">
+                    <span className="font-bold md-text-strong">
+                      {detail.currentBowler.wickets}-{detail.currentBowler.runs}
+                    </span>
+                    <span className="text-[11px] md-dim ml-1">({detail.currentBowler.overs})</span>
+                    <span className="block text-[10px] md-text-cyan">Econ {detail.currentBowler.econ}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Current Over Balls */}
+              {latestOver && (
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span className="text-[11px] font-mono font-bold md-dim flex-none">
+                    Ov {latestOver.over}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1 flex-1 justify-end">
+                    {(latestOver.balls || []).map((b, bIdx) => (
+                      <span key={bIdx} className={getBallClass(b.ball)}>
+                        {b.ball}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Current Over Ball-by-Ball Commentary */}
+              {currentOverCommentary.length > 0 && (
+                <div className="pt-2 border-t border-neutral-200 dark:border-zinc-800 space-y-2">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider md-dim">
+                    Current Over Commentary
+                  </div>
+                  <div className="divide-y divide-neutral-100 dark:divide-zinc-800/80 max-h-56 overflow-y-auto md-scroll pr-1">
+                    {currentOverCommentary.map((feed) => (
+                      <div key={feed.id} className="py-2 first:pt-0 last:pb-0 flex items-start gap-2.5 text-xs">
+                        <div className="flex flex-col items-center gap-1 flex-none w-9">
+                          <span className="md-mono text-[10px] font-bold md-dim">
+                            {feed.over || '–'}
+                          </span>
+                          <span className={getBallClass(feed.isCatchDrop ? 'cd' : feed.ballEvent || (feed.kind === 'wicket' ? 'W' : ''))}>
+                            {feed.isCatchDrop ? 'CD' : feed.ballEvent || (feed.kind === 'wicket' ? 'W' : '•')}
+                          </span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold md-text-strong text-[11px]">
+                            {feed.header ||
+                              (feed.bowler && feed.batter
+                                ? `${feed.bowler} to ${feed.batter}`
+                                : feed.kind === 'wicket'
+                                ? `${feed.player || 'Wicket'} ${feed.wicketDesc || ''}`
+                                : 'Delivery')}
+                          </div>
+                          {(feed.commentary || feed.html || feed.text) && (
+                            <div
+                              className="md-text-soft text-[11px] leading-snug mt-0.5 break-words"
+                              dangerouslySetInnerHTML={{
+                                __html: feed.commentary || feed.html || feed.text || '',
+                              }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* 1. PLAYERS CURRENTLY AT CREASE (DESKTOP) */}
           {(detail.activeBatters?.length > 0 || detail.currentBowler) && (
-            <section className="md-panel p-5 sm:p-6 space-y-5">
+            <section className="hidden md:block md-panel p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <SectionTitle icon={Flame} accent="red">Currently at Crease</SectionTitle>
                 {latestOver && (
