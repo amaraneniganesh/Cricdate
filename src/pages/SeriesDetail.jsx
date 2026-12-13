@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Trophy, Calendar, CheckCircle2, XCircle, Minus } from 'lucide-react';
 import Flag from '../components/Flag';
+import { apiUrl } from '../config/api';
 
 function FormChip({ r }) {
   const isWin = r === 'W';
@@ -26,7 +27,7 @@ export default function SeriesDetail() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`https://cricdate-bnd.onrender.com/api/series/overview/${sf}`)
+    fetch(apiUrl(`/api/series/overview/${sf}`))
       .then(res => res.json())
       .then(d => {
         setData(d);

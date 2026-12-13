@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import Flag from '../components/Flag';
 import MatchCalendar, { parseMatchDate, toDateKey } from '../components/MatchCalendar';
+import { apiUrl } from '../config/api';
 
 // Helper: Batting indicator SVG icon (gold & wood-brown cricket bat)
 function BatIcon({ className = 'w-4 h-4 flex-none' }) {
@@ -242,7 +243,7 @@ export default function Matches() {
     try {
       let data = null;
       try {
-        const prodRes = await fetch('https://cricdate-bnd.onrender.com/api/fixtures/live', {
+        const prodRes = await fetch(apiUrl('/api/fixtures/live'), {
           signal: AbortSignal.timeout(6000),
         });
         if (prodRes.ok) {

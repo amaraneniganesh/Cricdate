@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { apiUrl } from '../config/api';
 
 const shirtSvg = (code) => (
   <svg viewBox="0 0 56 56" aria-hidden="true" className="w-full h-full">
@@ -30,7 +31,7 @@ export function Shirt({ teamKey, code, extra = '' }) {
       {(!imgLoaded || imgFailed) && shirtSvg(code)}
       {teamKey && !imgFailed && (
         <img
-          src={`https://cricdate-bnd.onrender.com/api/img?jersey=${encodeURIComponent(teamKey)}`}
+          src={apiUrl(`/api/img?jersey=${encodeURIComponent(teamKey)}`)}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -64,7 +65,7 @@ export default function PlayerJersey({ player, team }) {
         {(!headLoaded || headFailed) && <span>{initials}</span>}
         {playerKey && !headFailed && (
           <img
-            src={`https://cricdate-bnd.onrender.com/api/img?player=${encodeURIComponent(playerKey)}`}
+            src={apiUrl(`/api/img?player=${encodeURIComponent(playerKey)}`)}
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"

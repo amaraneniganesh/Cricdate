@@ -3,6 +3,7 @@ import { BarChart3, ChevronLeft, ChevronRight } from 'lucide-react';
 import SegmentControl from '../components/SegmentControl';
 import Flag from '../components/Flag';
 import PlayerJersey from '../components/JerseyAvatar';
+import { apiUrl } from '../config/api';
 
 const BAT_COLS = [
   ['mat', 'Mat'], ['inns', 'Inns'], ['runs', 'Runs'], ['hs', 'HS'],
@@ -51,7 +52,7 @@ export default function Stats() {
 
   // Load tournament list on mount
   useEffect(() => {
-    fetch('https://cricdate-bnd.onrender.com/api/stats/tournaments')
+    fetch(apiUrl('/api/stats/tournaments'))
       .then(res => res.json())
       .then(d => {
         if (d.tournaments?.length) setTournaments(d.tournaments);
@@ -80,7 +81,7 @@ export default function Stats() {
     });
     if (fetchMeta) q.set('meta', '1');
 
-    fetch(`https://cricdate-bnd.onrender.com/api/stats?${q.toString()}`)
+    fetch(apiUrl(`/api/stats?${q.toString()}`))
       .then(res => res.json())
       .then(d => {
         if (curReq !== reqCount.current) return;

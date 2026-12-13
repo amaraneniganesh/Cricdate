@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Flag from '../components/Flag';
 import PlayerJersey, { Shirt } from '../components/JerseyAvatar';
+import { apiUrl } from '../config/api';
 
 function RecordCard({ label, value, player, icon: Icon }) {
   if (!value && value !== 0) return null;
@@ -73,7 +74,7 @@ export default function Teams() {
     let isMounted = true;
     const fetchTeamsList = async () => {
       try {
-        const res = await fetch('https://cricdate-bnd.onrender.com/api/teams');
+        const res = await fetch(apiUrl('/api/teams'));
         if (res.ok) {
           const d = await res.json();
           if (!isMounted) return;
@@ -111,7 +112,7 @@ export default function Teams() {
 
     const fetchDetail = async () => {
       try {
-        const res = await fetch(`https://cricdate-bnd.onrender.com/api/teams/${encodeURIComponent(selectedKey)}`);
+        const res = await fetch(apiUrl(`/api/teams/${encodeURIComponent(selectedKey)}`));
         if (res.ok) {
           const d = await res.json();
           if (!isMounted) return;

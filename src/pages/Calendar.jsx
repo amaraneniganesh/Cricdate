@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import SegmentControl from '../components/SegmentControl';
 import { toDateKey } from '../components/MatchCalendar';
+import { apiUrl } from '../config/api';
 
 const MONTHS_MAP = {
   jan: 0, january: 0,
@@ -100,7 +101,7 @@ export default function Calendar() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`https://cricdate-bnd.onrender.com/api/series/fixtures?type=${type}`)
+    fetch(apiUrl(`/api/series/fixtures?type=${type}`))
       .then((res) => res.json())
       .then((d) => {
         setCalendar(d.calendar || {});

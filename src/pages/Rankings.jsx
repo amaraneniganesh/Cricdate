@@ -4,6 +4,7 @@ import { Trophy, Award, Crown } from 'lucide-react';
 import SegmentControl from '../components/SegmentControl';
 import Flag from '../components/Flag';
 import PlayerJersey from '../components/JerseyAvatar';
+import { apiUrl } from '../config/api';
 
 const FMT_ID = { test: 3, odi: 1, t20: 2 };
 
@@ -19,7 +20,7 @@ export default function Rankings() {
   useEffect(() => {
     document.title = 'Cricdate | Rankings';
     setLoading(true);
-    fetch(`https://cricdate-bnd.onrender.com/api/rankings?play=${play}&gender=${gender}`)
+    fetch(apiUrl(`/api/rankings?play=${play}&gender=${gender}`))
       .then(res => res.json())
       .then(d => {
         setRankings(d.rankings || {});
@@ -33,7 +34,7 @@ export default function Rankings() {
     const cacheKey = `${play}-${gender}-${format}`;
     if (fullRankings[cacheKey]) return;
 
-    fetch(`https://cricdate-bnd.onrender.com/api/rankings/full?play=${play}&gender=${gender}&format=${FMT_ID[format]}`)
+    fetch(apiUrl(`/api/rankings/full?play=${play}&gender=${gender}&format=${FMT_ID[format]}`))
       .then(res => res.json())
       .then(d => {
         if (d.rows?.length) {

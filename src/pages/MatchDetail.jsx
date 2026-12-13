@@ -27,6 +27,7 @@ import {
 import Badge from '../components/Badge';
 import Flag from '../components/Flag';
 import PlayerJersey from '../components/JerseyAvatar';
+import { apiUrl } from '../config/api';
 
 function getBallClass(b) {
   const v = String(b || '').replace(/^\^+/, '').toLowerCase().trim();
@@ -297,7 +298,7 @@ export default function MatchDetail() {
       // 1. Direct deployed backend
       try {
         const prodRes = await fetch(
-          `https://cricdate-bnd.onrender.com/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`,
+          apiUrl(`/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`),
           { signal: AbortSignal.timeout(8000) }
         );
         if (prodRes.ok) {

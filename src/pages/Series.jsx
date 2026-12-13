@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Trophy, Calendar } from 'lucide-react';
 import Badge from '../components/Badge';
+import { apiUrl } from '../config/api';
 
 export default function Series() {
   const [series, setSeries] = useState([]);
@@ -10,7 +11,7 @@ export default function Series() {
 
   useEffect(() => {
     document.title = 'Cricdate | Series';
-    fetch('https://cricdate-bnd.onrender.com/api/series/upcoming')
+    fetch(apiUrl('/api/series/upcoming'))
       .then((res) => res.json())
       .then((d) => {
         setSeries(d.series || []);

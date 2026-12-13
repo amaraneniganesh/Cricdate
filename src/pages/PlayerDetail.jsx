@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Flag from '../components/Flag';
 import { fetchPlayerOverview } from '../services/playerService';
+import { apiUrl } from '../config/api';
 
 export default function PlayerDetail() {
   const { playerKey } = useParams();
@@ -178,7 +179,7 @@ export default function PlayerDetail() {
                 {/* 2. Team Jersey image on top (z-20) */}
                 {!jerseyFailed && basicInfo.primaryTeamKey && (
                   <img
-                    src={`https://cricdate-bnd.onrender.com/api/img?jersey=${encodeURIComponent(basicInfo.primaryTeamKey)}`}
+                    src={apiUrl(`/api/img?jersey=${encodeURIComponent(basicInfo.primaryTeamKey)}`)}
                     alt=""
                     referrerPolicy="no-referrer"
                     className="absolute bottom-0 z-20 w-48 md:w-56 h-auto object-contain pointer-events-none drop-shadow-[0_15px_25px_rgba(0,0,0,0.9)]"

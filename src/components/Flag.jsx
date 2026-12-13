@@ -1,7 +1,7 @@
 import React from 'react';
 
 // src/components/Flag.jsx (or wherever Flag is defined)
-const API_BASE = 'https://cricdate-bnd.onrender.com';
+import { API_BASE } from '../config/api';
 
 export default function Flag({ src, name, size = 'w-6 h-6', textSize = 'text-xs' }) {
   // If src is relative (starts with /api or /), prepend the backend origin
