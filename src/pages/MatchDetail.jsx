@@ -550,24 +550,24 @@ export default function MatchDetail() {
         </div>
 
         {/* Versus grid */}
-        <div className="relative z-10 px-5 md:px-8 py-8 md:py-12">
-          <div className="grid grid-cols-1 md:grid-cols-11 items-center gap-8">
+        <div className="relative z-10 px-4 sm:px-6 md:px-8 py-5 md:py-10">
+          <div className="grid grid-cols-2 md:grid-cols-11 items-center gap-4 sm:gap-6 md:gap-8">
             {/* Team 1 */}
-            <div className="md:col-span-4 flex items-center gap-5">
-              <div className="md-flag-frame md-flag-red flex-none">
-                <Flag src={detail.team1?.flag} name={detail.team1?.name} size="w-16 h-16 md:w-20 md:h-20" />
+            <div className="col-span-1 md:col-span-4 flex flex-col sm:flex-row items-center text-center sm:text-left gap-2.5 sm:gap-4 min-w-0">
+              <div className="md-flag-frame flex-none">
+                <Flag src={detail.team1?.flag} name={detail.team1?.name} size="w-12 h-12 sm:w-14 sm:h-14 md:w-20 md:h-20" />
               </div>
-              <div className="min-w-0">
-                <div className="md-mono text-[10px] tracking-[0.35em] md-text-red uppercase mb-1">Side A</div>
-                <h2 className="md-display text-3xl md:text-4xl leading-none truncate md-text-strong">
+              <div className="min-w-0 w-full">
+                <div className="md-mono text-[9px] sm:text-[10px] tracking-[0.25em] md-text-red uppercase mb-0.5">Side A</div>
+                <h2 className="md-display text-xl sm:text-3xl md:text-4xl leading-tight truncate md-text-strong">
                   {detail.team1?.name}
                 </h2>
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span className="md-score md-score-red">
+                <div className="flex flex-wrap items-baseline justify-center sm:justify-start gap-1.5 mt-1">
+                  <span className="md-score text-2xl sm:text-4xl md:text-[56px]">
                     {detail.team1?.score?.split('(')[0]?.trim() || '–'}
                   </span>
                   {detail.team1?.score?.includes('(') && (
-                    <span className="md-mono text-xs md-dim">
+                    <span className="md-mono text-[11px] sm:text-xs md-dim">
                       ({detail.team1?.score?.split('(')[1]}
                     </span>
                   )}
@@ -575,8 +575,8 @@ export default function MatchDetail() {
               </div>
             </div>
 
-            {/* Center pillar */}
-            <div className="md:col-span-3 flex flex-col items-center text-center gap-2">
+            {/* Center pillar (centered below teams on mobile, middle column on desktop) */}
+            <div className="col-span-2 order-last md:order-none md:col-span-3 flex flex-col items-center justify-center text-center gap-2 pt-3 mt-1 border-t border-neutral-200 dark:border-zinc-800 md:border-t-0 md:pt-0 md:mt-0">
               <div className={`md-live-chip ${isBallAction ? 'md-live-chip-action' : ''}`}>
                 <Radio className="w-3.5 h-3.5 md-flicker" />
                 <span className="font-bold tracking-wider">
@@ -605,14 +605,14 @@ export default function MatchDetail() {
               )}
 
               {detail.equation && (
-                <div className="md-equation">
+                <div className="md-equation justify-center">
                   <Zap className="w-4 h-4 flex-none" />
                   <span className="leading-tight">{detail.equation}</span>
                 </div>
               )}
 
               {(detail.crr || detail.rrr) && (
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   {detail.crr && (
                     <span className="md-stat-pill">
                       <span className="md-dim">CRR</span>
@@ -630,95 +630,97 @@ export default function MatchDetail() {
             </div>
 
             {/* Team 2 */}
-            <div className="md:col-span-4 flex items-center justify-between md:justify-end gap-5 text-right">
-              <div className="order-2 md:order-1 min-w-0">
-                <div className="md-mono text-[10px] tracking-[0.35em] md-text-cyan uppercase mb-1">Side B</div>
-                <h2 className="md-display text-3xl md:text-4xl leading-none truncate md-text-strong">
+            <div className="col-span-1 md:col-span-4 flex flex-col sm:flex-row items-center sm:justify-end text-center sm:text-right gap-2.5 sm:gap-4 min-w-0">
+              <div className="order-2 sm:order-1 min-w-0 w-full">
+                <div className="md-mono text-[9px] sm:text-[10px] tracking-[0.25em] md-text-cyan uppercase mb-0.5">Side B</div>
+                <h2 className="md-display text-xl sm:text-3xl md:text-4xl leading-tight truncate md-text-strong">
                   {detail.team2?.name}
                 </h2>
-                <div className="flex items-baseline justify-end gap-2 mt-2">
-                  <span className="md-score md-score-cyan">
+                <div className="flex flex-wrap items-baseline justify-center sm:justify-end gap-1.5 mt-1">
+                  <span className="md-score text-2xl sm:text-4xl md:text-[56px]">
                     {detail.team2?.score?.split('(')[0]?.trim() || '–'}
                   </span>
                   {detail.team2?.score?.includes('(') && (
-                    <span className="md-mono text-xs md-dim">
+                    <span className="md-mono text-[11px] sm:text-xs md-dim">
                       ({detail.team2?.score?.split('(')[1]}
                     </span>
                   )}
                 </div>
               </div>
-              <div className="order-1 md:order-2 md-flag-frame md-flag-cyan flex-none">
-                <Flag src={detail.team2?.flag} name={detail.team2?.name} size="w-16 h-16 md:w-20 md:h-20" />
+              <div className="order-1 sm:order-2 md-flag-frame flex-none">
+                <Flag src={detail.team2?.flag} name={detail.team2?.name} size="w-12 h-12 sm:w-14 sm:h-14 md:w-20 md:h-20" />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Live event ticker */}
+        {/* Live event ticker (responsive & readable on mobile) */}
         {liveEvent && (
-          <div className={`md-ticker md-ticker-${liveEvent.badgeType || 'dot'}`}>
-            <div className="flex-none">
-              {liveEvent.badgeType === 'wicket' ? (
-                <span className="md-burst md-burst-red animate-pulse">
-                  <ShieldAlert className="w-4 h-4" />
-                  <span>WICKET!</span>
-                </span>
-              ) : liveEvent.badgeType === 'air' ? (
-                <span className="md-burst md-burst-red animate-pulse">
-                  <Radio className="w-4 h-4 md-flicker" />
-                  <span>BALL IN AIR</span>
-                </span>
-              ) : liveEvent.badgeType === 'over' ? (
-                <span className="md-burst md-burst-red">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{liveEvent.label}</span>
-                </span>
-              ) : liveEvent.badgeType === 'run' || liveEvent.badgeType === 'ball' ? (
-                <span className="md-burst md-burst-red">
-                  <Flame className="w-4 h-4" />
-                  <span>{liveEvent.label}</span>
-                </span>
-              ) : liveEvent.badgeType === 'boundary' ? (
-                <span className="md-burst md-burst-cyan">
-                  <Flame className="w-4 h-4" />
-                  <span>FOUR RUNS</span>
-                </span>
-              ) : liveEvent.badgeType === 'six' ? (
-                <span className="md-burst md-burst-gold">
-                  <Zap className="w-4 h-4" />
-                  <span>SIX RUNS</span>
-                </span>
-              ) : liveEvent.badgeType === 'break' ? (
-                <span className="md-burst md-burst-mute">
-                  <Clock className="w-4 h-4" />
-                  <span>{liveEvent.label}</span>
-                </span>
-              ) : (
-                <span className="md-burst md-burst-red">
-                  <span className="md-dot md-dot-cyan" />
-                  <span>{liveEvent.label}</span>
-                </span>
+          <div className={`md-ticker md-ticker-${liveEvent.badgeType || 'dot'} flex-col sm:flex-row items-stretch sm:items-center`}>
+            <div className="flex items-center justify-between gap-2 sm:contents">
+              <div className="flex-none">
+                {liveEvent.badgeType === 'wicket' ? (
+                  <span className="md-burst md-burst-red animate-pulse">
+                    <ShieldAlert className="w-4 h-4" />
+                    <span>WICKET!</span>
+                  </span>
+                ) : liveEvent.badgeType === 'air' ? (
+                  <span className="md-burst md-burst-red animate-pulse">
+                    <Radio className="w-4 h-4 md-flicker" />
+                    <span>BALL IN AIR</span>
+                  </span>
+                ) : liveEvent.badgeType === 'over' ? (
+                  <span className="md-burst md-burst-red">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{liveEvent.label}</span>
+                  </span>
+                ) : liveEvent.badgeType === 'run' || liveEvent.badgeType === 'ball' ? (
+                  <span className="md-burst md-burst-red">
+                    <Flame className="w-4 h-4" />
+                    <span>{liveEvent.label}</span>
+                  </span>
+                ) : liveEvent.badgeType === 'boundary' ? (
+                  <span className="md-burst md-burst-cyan">
+                    <Flame className="w-4 h-4" />
+                    <span>FOUR RUNS</span>
+                  </span>
+                ) : liveEvent.badgeType === 'six' ? (
+                  <span className="md-burst md-burst-gold">
+                    <Zap className="w-4 h-4" />
+                    <span>SIX RUNS</span>
+                  </span>
+                ) : liveEvent.badgeType === 'break' ? (
+                  <span className="md-burst md-burst-mute">
+                    <Clock className="w-4 h-4" />
+                    <span>{liveEvent.label}</span>
+                  </span>
+                ) : (
+                  <span className="md-burst md-burst-red">
+                    <span className="md-dot md-dot-cyan" />
+                    <span>{liveEvent.label}</span>
+                  </span>
+                )}
+              </div>
+
+              {liveEvent.score && (
+                <div className="flex-none md-ticker-score sm:order-3">{liveEvent.score}</div>
               )}
             </div>
 
-            <div className="flex-1 min-w-0 text-sm">
-              <div className="flex items-baseline gap-2 truncate">
+            <div className="flex-1 min-w-0 text-sm sm:order-2">
+              <div className="flex flex-wrap items-baseline gap-2">
                 {liveEvent.over && (
                   <span className="md-mono font-bold md-text-gold flex-none">Ov {liveEvent.over}</span>
                 )}
-                <span className="font-bold md-text-strong truncate tracking-wide">{liveEvent.title}</span>
+                <span className="font-bold md-text-strong tracking-wide break-words">{liveEvent.title}</span>
               </div>
               {liveEvent.description && !/^over\s+null$/i.test(String(liveEvent.description).trim()) && (
                 <p
-                  className="md-dim truncate mt-0.5 text-xs"
+                  className="md-dim mt-1 text-xs leading-relaxed break-words"
                   dangerouslySetInnerHTML={{ __html: liveEvent.description }}
                 />
               )}
             </div>
-
-            {liveEvent.score && (
-              <div className="flex-none md-ticker-score">{liveEvent.score}</div>
-            )}
           </div>
         )}
       </section>
@@ -753,23 +755,194 @@ export default function MatchDetail() {
       </nav>
 
       {/* ================= TAB 1: LIVE MATCH ================= */}
-      {activeTab === 'live' && (
+      {activeTab === 'live' && (() => {
+        const sortedOvers = Array.isArray(detail.recentOvers)
+          ? [...detail.recentOvers].sort((a, b) => Number(b.over) - Number(a.over))
+          : [];
+        const latestOver = sortedOvers[0];
+
+        return (
         <div key="live" className="space-y-7 md-rise">
-          {detail.recentOvers && detail.recentOvers.length > 0 && (
-            <section className="md-panel p-5 sm:p-6 space-y-4">
+          {/* 1. PLAYERS CURRENTLY AT CREASE (SHOWN AT TOP) */}
+          {(detail.activeBatters?.length > 0 || detail.currentBowler) && (
+            <section className="md-panel p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <SectionTitle icon={Activity} accent="cyan">Recent Overs Timeline</SectionTitle>
-                {detail.crr && (
+                <SectionTitle icon={Flame} accent="red">Currently at Crease</SectionTitle>
+                {latestOver && (
                   <span className="md-stat-pill">
-                    <span className="md-dim">Current Run Rate</span>
-                    <b className="md-text-cyan">{detail.crr}</b>
+                    <span className="md-dim">Latest Over (Ov {latestOver.over})</span>
+                    <b className="md-text-gold">{latestOver.runs} {latestOver.runs === 1 ? 'run' : 'runs'}</b>
                   </span>
                 )}
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {detail.activeBatters?.map((b) => (
+                  <div
+                    key={b.id}
+                    className={`md-hero-card ${b.onStrike ? 'md-hero-card-strike' : ''}`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Link
+                        to={`/player/${encodeURIComponent(b.id)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="md-avatar"
+                        title={`View ${b.name}'s profile`}
+                      >
+                        <PlayerJersey player={b} team={{ key: detail.battingTeamKey }} />
+                      </Link>
+                      <div className="min-w-0">
+                        <Link
+                          to={`/player/${encodeURIComponent(b.id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="md-player-link block text-base truncate"
+                        >
+                          {b.name}{' '}
+                          {b.onStrike && (
+                            <Zap className="w-3.5 h-3.5 inline-block ml-1 md-text-gold md-fill-gold" />
+                          )}
+                        </Link>
+                        <span className={`md-mono text-[10px] tracking-[0.2em] uppercase ${b.onStrike ? 'md-text-gold' : 'md-dim'}`}>
+                          {b.onStrike ? 'On strike' : 'Non-striker'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right flex-none">
+                      <div className="md-display text-3xl leading-none md-text-strong">
+                        {b.runs}
+                        <span className="md-mono text-xs md-dim ml-1">({b.balls})</span>
+                      </div>
+                      {parseInt(b.balls, 10) > 0 && (
+                        <div className="md-mono text-[10px] md-text-cyan mt-1">
+                          SR {((parseInt(b.runs, 10) / parseInt(b.balls, 10)) * 100).toFixed(1)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+
+                {detail.currentBowler && (
+                  <div className="sm:col-span-2 lg:col-span-1 md-hero-card md-hero-card-bowler">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Link
+                        to={`/player/${encodeURIComponent(detail.currentBowler.id)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="md-avatar"
+                        title={`View ${detail.currentBowler.name}'s profile`}
+                      >
+                        <PlayerJersey
+                          player={detail.currentBowler}
+                          team={{ key: detail.bowlingTeamKey }}
+                        />
+                      </Link>
+                      <div className="min-w-0">
+                        <Link
+                          to={`/player/${encodeURIComponent(detail.currentBowler.id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="md-player-link block text-base truncate"
+                        >
+                          {detail.currentBowler.name}
+                        </Link>
+                        <span className="md-mono text-[10px] tracking-[0.2em] uppercase md-text-cyan">
+                          Current Bowler
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right flex-none">
+                      <div className="md-display text-3xl leading-none md-text-strong">
+                        {detail.currentBowler.wickets}-{detail.currentBowler.runs}{' '}
+                        <span className="md-mono text-xs md-dim">({detail.currentBowler.overs})</span>
+                      </div>
+                      <div className="md-mono text-[10px] md-text-cyan mt-1">
+                        Econ {detail.currentBowler.econ}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {(Boolean(detail.partnership) || Boolean(detail.lastWicket)) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {detail.partnership && (
+                    <div className="md-card p-4">
+                      <span className="md-label">Partnership</span>
+                      <span className="md-display text-2xl leading-none mt-1 block md-text-strong">
+                        {typeof detail.partnership === 'object'
+                          ? `${detail.partnership.runs ?? 0} `
+                          : detail.partnership}
+                        {typeof detail.partnership === 'object' && detail.partnership.balls != null && (
+                          <span className="md-mono text-xs md-dim">
+                            ({detail.partnership.balls} balls)
+                          </span>
+                        )}
+                      </span>
+                      {typeof detail.partnership === 'object' &&
+                        (detail.partnership.batter1 || detail.partnership.batter2) && (
+                          <div className="text-xs md-dim truncate mt-1.5 font-semibold">
+                            {detail.partnership.batter1} &amp; {detail.partnership.batter2}
+                          </div>
+                        )}
+                    </div>
+                  )}
+
+                  {detail.lastWicket && (
+                    <div className="md-card md-card-red p-4">
+                      <span className="md-label md-text-red">Last Wicket</span>
+                      <span className="font-bold text-sm md-text-strong mt-1 block truncate">
+                        {typeof detail.lastWicket === 'object' ? (
+                          <>
+                            {detail.lastWicket.name}{' '}
+                            {detail.lastWicket.runs !== '' && (
+                              <b className="md-mono">
+                                {detail.lastWicket.runs}
+                                {detail.lastWicket.balls ? ` (${detail.lastWicket.balls}b)` : ''}
+                              </b>
+                            )}
+                          </>
+                        ) : (
+                          detail.lastWicket
+                        )}
+                      </span>
+                      {typeof detail.lastWicket === 'object' && detail.lastWicket.dismissal && (
+                        <div className="text-xs md-text-red truncate mt-1 font-semibold italic">
+                          {detail.lastWicket.dismissal}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* 2. RECENT OVERS TIMELINE (LATEST OVERS FIRST + LATEST OVER RUNS) */}
+          {sortedOvers.length > 0 && (
+            <section className="md-panel p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <SectionTitle icon={Activity} accent="cyan">Recent Overs Timeline</SectionTitle>
+                <div className="flex flex-wrap items-center gap-2">
+                  {latestOver && (
+                    <span className="md-stat-pill">
+                      <span className="md-dim">Latest Over (Ov {latestOver.over})</span>
+                      <b className="md-text-gold">{latestOver.runs} {latestOver.runs === 1 ? 'run' : 'runs'}</b>
+                    </span>
+                  )}
+                  {detail.crr && (
+                    <span className="md-stat-pill">
+                      <span className="md-dim">Current Run Rate</span>
+                      <b className="md-text-cyan">{detail.crr}</b>
+                    </span>
+                  )}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {detail.recentOvers.map((ov, idx) => (
-                  <div key={idx} className="md-card md-card-hover p-4 space-y-3">
+                {sortedOvers.map((ov, idx) => (
+                  <div key={ov.over ?? idx} className="md-card md-card-hover p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-baseline gap-2">
                         <span className="md-display text-2xl leading-none md-text-strong">Ov {ov.over}</span>
@@ -808,152 +981,6 @@ export default function MatchDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             {/* Left column */}
             <div className="lg:col-span-7 space-y-7">
-              {(detail.activeBatters?.length > 0 || detail.currentBowler) && (
-                <section className="md-panel p-5 sm:p-6 space-y-5">
-                  <SectionTitle icon={Flame} accent="red">Currently at Crease</SectionTitle>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {detail.activeBatters?.map((b) => (
-                      <div
-                        key={b.id}
-                        className={`md-hero-card ${b.onStrike ? 'md-hero-card-strike' : ''}`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <Link
-                            to={`/player/${encodeURIComponent(b.id)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="md-avatar"
-                            title={`View ${b.name}'s profile`}
-                          >
-                            <PlayerJersey player={b} team={{ key: detail.battingTeamKey }} />
-                          </Link>
-                          <div className="min-w-0">
-                            <Link
-                              to={`/player/${encodeURIComponent(b.id)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="md-player-link block text-base truncate"
-                            >
-                              {b.name}{' '}
-                              {b.onStrike && (
-                                <Zap className="w-3.5 h-3.5 inline-block ml-1 md-text-gold md-fill-gold" />
-                              )}
-                            </Link>
-                            <span className={`md-mono text-[10px] tracking-[0.2em] uppercase ${b.onStrike ? 'md-text-gold' : 'md-dim'}`}>
-                              {b.onStrike ? 'On strike' : 'Non-striker'}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="text-right flex-none">
-                          <div className="md-display text-3xl leading-none md-text-strong">
-                            {b.runs}
-                            <span className="md-mono text-xs md-dim ml-1">({b.balls})</span>
-                          </div>
-                          {parseInt(b.balls, 10) > 0 && (
-                            <div className="md-mono text-[10px] md-text-cyan mt-1">
-                              SR {((parseInt(b.runs, 10) / parseInt(b.balls, 10)) * 100).toFixed(1)}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-
-                    {detail.currentBowler && (
-                      <div className="sm:col-span-2 md-hero-card md-hero-card-bowler">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <Link
-                            to={`/player/${encodeURIComponent(detail.currentBowler.id)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="md-avatar"
-                            title={`View ${detail.currentBowler.name}'s profile`}
-                          >
-                            <PlayerJersey
-                              player={detail.currentBowler}
-                              team={{ key: detail.bowlingTeamKey }}
-                            />
-                          </Link>
-                          <div className="min-w-0">
-                            <Link
-                              to={`/player/${encodeURIComponent(detail.currentBowler.id)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="md-player-link block text-base truncate"
-                            >
-                              {detail.currentBowler.name}
-                            </Link>
-                            <span className="md-mono text-[10px] tracking-[0.2em] uppercase md-text-cyan">
-                              Current Bowler
-                            </span>
-                          </div>
-                        </div>
-                        <div className="text-right flex-none">
-                          <div className="md-display text-3xl leading-none md-text-strong">
-                            {detail.currentBowler.wickets}-{detail.currentBowler.runs}{' '}
-                            <span className="md-mono text-xs md-dim">({detail.currentBowler.overs})</span>
-                          </div>
-                          <div className="md-mono text-[10px] md-text-cyan mt-1">
-                            Econ {detail.currentBowler.econ}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {(Boolean(detail.partnership) || Boolean(detail.lastWicket)) && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {detail.partnership && (
-                        <div className="md-card p-4">
-                          <span className="md-label">Partnership</span>
-                          <span className="md-display text-2xl leading-none mt-1 block md-text-strong">
-                            {typeof detail.partnership === 'object'
-                              ? `${detail.partnership.runs ?? 0} `
-                              : detail.partnership}
-                            {typeof detail.partnership === 'object' && detail.partnership.balls != null && (
-                              <span className="md-mono text-xs md-dim">
-                                ({detail.partnership.balls} balls)
-                              </span>
-                            )}
-                          </span>
-                          {typeof detail.partnership === 'object' &&
-                            (detail.partnership.batter1 || detail.partnership.batter2) && (
-                              <div className="text-xs md-dim truncate mt-1.5 font-semibold">
-                                {detail.partnership.batter1} &amp; {detail.partnership.batter2}
-                              </div>
-                            )}
-                        </div>
-                      )}
-
-                      {detail.lastWicket && (
-                        <div className="md-card md-card-red p-4">
-                          <span className="md-label md-text-red">Last Wicket</span>
-                          <span className="font-bold text-sm md-text-strong mt-1 block truncate">
-                            {typeof detail.lastWicket === 'object' ? (
-                              <>
-                                {detail.lastWicket.name}{' '}
-                                {detail.lastWicket.runs !== '' && (
-                                  <b className="md-mono">
-                                    {detail.lastWicket.runs}
-                                    {detail.lastWicket.balls ? ` (${detail.lastWicket.balls}b)` : ''}
-                                  </b>
-                                )}
-                              </>
-                            ) : (
-                              detail.lastWicket
-                            )}
-                          </span>
-                          {typeof detail.lastWicket === 'object' && detail.lastWicket.dismissal && (
-                            <div className="text-xs md-text-red truncate mt-1 font-semibold italic">
-                              {detail.lastWicket.dismissal}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </section>
-              )}
 
               {detail.projectedScores && detail.projectedScores.rows?.length > 0 && (
                 <section className="md-panel p-5 sm:p-6 space-y-4">
@@ -1229,7 +1256,8 @@ export default function MatchDetail() {
             </section>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* ================= TAB 2: TIMELINE ================= */}
       {activeTab === 'timeline' && (
