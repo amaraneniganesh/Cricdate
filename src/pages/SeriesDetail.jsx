@@ -6,7 +6,7 @@ import Flag from '../components/Flag';
 function FormChip({ r }) {
   const isWin = r === 'W';
   const isLoss = r === 'L';
-  const bg = isWin ? 'bg-[#1fe0ff]/20 text-[#1fe0ff] border border-[#1fe0ff]/40' : isLoss ? 'bg-[#ff2b4a]/20 text-[#ff2b4a] border border-[#ff2b4a]/40' : 'bg-white/10 text-[#7d8099] border border-white/10';
+  const bg = isWin ? 'bg-sky-50 text-sky-700 border border-sky-200' : isLoss ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-neutral-100 text-neutral-600 border border-neutral-200';
   return (
     <span className={`inline-grid place-items-center w-5 h-5 rounded text-[10px] font-mono font-bold mr-1 ${bg}`}>
       {r}
@@ -19,6 +19,10 @@ export default function SeriesDetail() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    document.title = data?.series?.name ? `Cricdate | ${data.series.name}` : 'Cricdate | Series Detail';
+  }, [data]);
 
   useEffect(() => {
     setLoading(true);
@@ -44,7 +48,7 @@ export default function SeriesDetail() {
   if (!data) {
     return (
       <div className="text-center py-24 space-y-4 md-rise">
-        <p className="font-hud text-lg text-[#7d8099]">Series details could not be found.</p>
+        <p className="font-hud text-lg text-neutral-500">Series details could not be found.</p>
         <button onClick={() => navigate('/series')} className="md-btn md-btn-ghost">
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Series
         </button>
@@ -71,10 +75,10 @@ export default function SeriesDetail() {
       {/* Series Title Hero */}
       <div className="md-panel p-6 sm:p-8">
         <div className="flex items-center gap-2 mb-2">
-          <Trophy className="w-5 h-5 text-[#ffc23d]" />
+          <Trophy className="w-5 h-5 text-amber-600" />
           <span className="md-label">STANDINGS & FIXTURES</span>
         </div>
-        <h1 className="font-display text-3xl sm:text-5xl tracking-wide text-[#f5f6ff]">
+        <h1 className="font-display text-3xl sm:text-5xl tracking-wide text-black">
           {data.seriesName || `Series ${data.sf}`}
         </h1>
       </div>
@@ -84,38 +88,38 @@ export default function SeriesDetail() {
         <div key={gIdx} className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="md-dot md-dot-cyan" />
-            <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-[#f5f6ff]">
+            <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-black">
               {group.groupName || 'Tournament Standings'}
             </h3>
           </div>
 
           <div className="md-panel overflow-x-auto">
             <table className="w-full text-left text-xs font-hud">
-              <thead className="bg-white/[0.04] text-[#7d8099] font-mono text-[11px] uppercase tracking-wider border-b border-white/[0.08]">
+              <thead className="bg-neutral-50 text-neutral-500 font-mono text-[11px] uppercase tracking-wider border-b border-neutral-200">
                 <tr>
                   <th className="p-3">Team</th>
                   <th className="p-3 text-right">P</th>
                   <th className="p-3 text-right">W</th>
                   <th className="p-3 text-right">L</th>
-                  <th className="p-3 text-right font-bold text-[#f5f6ff]">Pts</th>
+                  <th className="p-3 text-right font-bold text-black">Pts</th>
                   <th className="p-3 text-right">NRR</th>
                   <th className="p-3 min-w-[120px]">Form</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
+              <tbody className="divide-y divide-neutral-200">
                 {group.rows.map((r, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-white/[0.02] transition-colors">
+                  <tr key={rIdx} className="hover:bg-neutral-50 transition-colors">
                     <td className="p-3">
                       <div className="flex items-center gap-2.5">
                         <Flag src={r.team?.flag} name={r.team?.name} size="w-5 h-5" />
-                        <span className="font-bold text-sm text-[#f5f6ff]">{r.team?.name}</span>
+                        <span className="font-bold text-sm text-black">{r.team?.name}</span>
                       </div>
                     </td>
-                    <td className="p-3 text-right font-mono text-[#c4c6d8]">{r.played}</td>
-                    <td className="p-3 text-right font-mono text-[#1fe0ff] font-bold">{r.won}</td>
-                    <td className="p-3 text-right font-mono text-[#ff2b4a]">{r.lost}</td>
-                    <td className="p-3 text-right font-mono font-bold text-base text-[#ffc23d]">{r.points}</td>
-                    <td className="p-3 text-right font-mono text-[#7d8099]">{r.nrr}</td>
+                    <td className="p-3 text-right font-mono text-neutral-800">{r.played}</td>
+                    <td className="p-3 text-right font-mono text-sky-600 font-bold">{r.won}</td>
+                    <td className="p-3 text-right font-mono text-red-600">{r.lost}</td>
+                    <td className="p-3 text-right font-mono font-bold text-base text-amber-600">{r.points}</td>
+                    <td className="p-3 text-right font-mono text-neutral-500">{r.nrr}</td>
                     <td className="p-3">
                       <div className="flex items-center">
                         {(r.recentForm || []).map((form, fIdx) => (
@@ -136,7 +140,7 @@ export default function SeriesDetail() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="md-dot md-dot-red" />
-            <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-[#f5f6ff]">
+            <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-black">
               Series Fixtures & Results
             </h3>
           </div>
@@ -152,30 +156,30 @@ export default function SeriesDetail() {
                 key={mIdx}
                 className="md-card p-4 space-y-3"
               >
-                <div className="flex justify-between items-center text-[10px] text-[#7d8099] font-mono tracking-wider uppercase">
+                <div className="flex justify-between items-center text-[10px] text-neutral-500 font-mono tracking-wider uppercase">
                   <span>Match {m.matchNumber || ''} {m.format ? `// ${m.format}` : ''}</span>
-                  <span className="text-[#c4c6d8]">{m.date || ''}</span>
+                  <span className="text-neutral-800">{m.date || ''}</span>
                 </div>
 
                 <div className="space-y-2 py-1">
                   <div className="flex justify-between items-center text-xs">
                     <div className="flex items-center gap-2">
                       <Flag src={m.team1?.flag} name={m.team1?.name} size="w-4 h-4" />
-                      <span className="font-bold text-[#f5f6ff] truncate">{m.team1?.name}</span>
+                      <span className="font-bold text-black truncate">{m.team1?.name}</span>
                     </div>
-                    <span className="font-mono font-semibold text-[#f5f6ff]">{m.score1}</span>
+                    <span className="font-mono font-semibold text-black">{m.score1}</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
                     <div className="flex items-center gap-2">
                       <Flag src={m.team2?.flag} name={m.team2?.name} size="w-4 h-4" />
-                      <span className="font-bold text-[#f5f6ff] truncate">{m.team2?.name}</span>
+                      <span className="font-bold text-black truncate">{m.team2?.name}</span>
                     </div>
-                    <span className="font-mono font-semibold text-[#f5f6ff]">{m.score2}</span>
+                    <span className="font-mono font-semibold text-black">{m.score2}</span>
                   </div>
                 </div>
 
                 {m.result && (
-                  <div className="pt-2 border-t border-white/[0.06] text-[11px] font-mono text-[#1fe0ff] truncate">
+                  <div className="pt-2 border-t border-neutral-200 text-[11px] font-mono text-sky-600 truncate">
                     {m.result}
                   </div>
                 )}
@@ -183,7 +187,7 @@ export default function SeriesDetail() {
             ))}
           </div>
         ) : (
-          <div className="p-8 text-center text-xs font-mono text-[#7d8099] md-card">
+          <div className="p-8 text-center text-xs font-mono text-neutral-500 md-card">
             No matches scheduled for this series.
           </div>
         )}

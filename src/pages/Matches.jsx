@@ -22,51 +22,76 @@ import {
   Calendar as CalendarIcon,
 } from 'lucide-react';
 import Flag from '../components/Flag';
+import MatchCalendar, { parseMatchDate, toDateKey } from '../components/MatchCalendar';
 
-// Helper: Batting indicator SVG icon
-function BatIcon({ className = 'w-3.5 h-3.5 text-amber-500 flex-none' }) {
+// Helper: Batting indicator SVG icon (gold & wood-brown cricket bat)
+function BatIcon({ className = 'w-4 h-4 flex-none' }) {
   return (
     <svg
       className={className}
       viewBox="0 0 24 24"
-      fill="currentColor"
-      stroke="none"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
       title="Currently batting"
     >
-      <path d="M19.8 2.2a2.4 2.4 0 0 0-3.4 0L7.5 11.1a2 2 0 0 0-.5 1.1l-2.8 9a.5.5 0 0 0 .6.6l9-2.8a2 2 0 0 0 1.1-.5l8.9-8.9a2.4 2.4 0 0 0 0-3.4l-4-4zm-8.8 15.6l-3.3 1 1-3.3 7.8-7.8 2.3 2.3-7.8 7.8z" />
+      <g transform="rotate(38 12 12)">
+        {/* Handle grip (gold) */}
+        <rect x="10.6" y="2" width="2.8" height="6" rx="1.2" fill="#D97706" stroke="#78350F" strokeWidth="0.9" />
+        {/* Bat blade (rich wood brown with gold highlight) */}
+        <path
+          d="M9.2 8 H14.8 L15.3 19.5 C15.3 20.6 14.3 21.4 12 21.4 C9.7 21.4 8.7 20.6 8.7 19.5 Z"
+          fill="#B45309"
+          stroke="#78350F"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+        <line x1="12" y1="9" x2="12" y2="19.5" stroke="#F59E0B" strokeWidth="1.1" strokeLinecap="round" />
+      </g>
     </svg>
   );
+}
+
+// Helper: Check if a single team name/short represents India (Men, Women, India A, U19)
+function isIndiaTeam(name, shortName) {
+  const n = String(name || '').trim().toLowerCase();
+  const s = String(shortName || '').trim().toLowerCase();
+  if (!n && !s) return false;
+  // Explicitly reject Indonesia / Indonesian / West Indies
+  if (n.includes('indonesia') || n.includes('west indies') || s === 'idn' || s === 'ina' || s === 'wi') {
+    return false;
+  }
+  const hasIndiaWord = /\bindia\b/i.test(n);
+  const hasIndShort = /^ind(-[a-z0-9]+)?$/i.test(s) || /^india(\s|-|$)/i.test(n);
+  return hasIndiaWord || hasIndShort;
 }
 
 // Helper: Check if match involves India (Men, Women, India A, U19)
 function isIndiaMatch(match) {
   if (!match) return false;
+  if (isIndiaTeam(match.team1, match.team1Short) || isIndiaTeam(match.team2, match.team2Short)) {
+    return true;
+  }
+  // Fallback to known India team keys only when team names aren't explicitly non-India (e.g. Indonesia)
+  const names = `${match.team1 || ''} ${match.team2 || ''}`.toLowerCase();
+  if (names.includes('indonesia')) return false;
   const keys = [match.team1Key, match.team2Key].map((k) => String(k || '').trim().toUpperCase());
-  if (keys.includes('O') || keys.includes('16') || keys.includes('M1')) return true;
-  const str = [match.team1, match.team2, match.team1Short, match.team2Short].join(' ').toLowerCase();
-  return (
-    str.includes('india') ||
-    str.includes('ind') ||
-    str.startsWith('ind-') ||
-    str.includes('ind-w') ||
-    str.includes('ind-a')
-  );
+  return keys.includes('O') || keys.includes('16') || keys.includes('M1');
 }
 
 // Helper: Format raw match time to human-readable string
 function formatMatchTime(ms) {
-  if (!ms) return '';
-  const d = new Date(Number(ms));
-  if (isNaN(d.getTime())) return '';
+  const d = parseMatchDate(ms);
+  if (!d) return '';
   const now = new Date();
-  const isTomorrow = d.getDate() === now.getDate() + 1 && d.getMonth() === now.getMonth();
-  const isToday = d.getDate() === now.getDate() && d.getMonth() === now.getMonth();
-  const isYesterday = d.getDate() === now.getDate() - 1 && d.getMonth() === now.getMonth();
+  const todayKey = toDateKey(now);
+  const tom = new Date(now); tom.setDate(now.getDate() + 1);
+  const yest = new Date(now); yest.setDate(now.getDate() - 1);
+  const dKey = toDateKey(d);
   const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
 
-  if (isToday) return `Today, ${timeStr}`;
-  if (isTomorrow) return `Tomorrow, ${timeStr}`;
-  if (isYesterday) return `Yesterday, ${timeStr}`;
+  if (dKey === todayKey) return `Today, ${timeStr}`;
+  if (dKey === toDateKey(tom)) return `Tomorrow, ${timeStr}`;
+  if (dKey === toDateKey(yest)) return `Yesterday, ${timeStr}`;
   return `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${timeStr}`;
 }
 
@@ -151,39 +176,6 @@ function computeMatchEquation(match) {
     }
   }
   return match.statusText || 'In Progress';
-}
-
-// Helper: Format date key 'YYYY-MM-DD'
-function toDateKey(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-// Helper: Generate 7 consecutive days centered on Today
-function generateDateStrip() {
-  const days = [];
-  const today = new Date();
-  for (let i = -2; i <= 4; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + i);
-    const dateKey = toDateKey(d);
-    let label = d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-    if (i === 0) label = 'TODAY';
-    else if (i === -1) label = 'YEST';
-    else if (i === 1) label = 'TOMO';
-
-    days.push({
-      dateKey,
-      label,
-      dayNum: d.getDate(),
-      monthStr: d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
-      isToday: i === 0,
-      fullDate: d,
-    });
-  }
-  return days;
 }
 
 export default function Matches() {
@@ -280,15 +272,32 @@ export default function Matches() {
   };
 
   useEffect(() => {
+    document.title = 'Cricdate | Matches';
+  }, []);
+
+  useEffect(() => {
     loadFixtures(false);
     const interval = setInterval(() => loadFixtures(true), 12000);
     return () => clearInterval(interval);
   }, []);
 
-  const dateStrip = useMemo(() => generateDateStrip(), []);
+  // Compute map of dateKey -> match count for the Calendar (blocks dates with 0 matches)
+  const availableDateCounts = useMemo(() => {
+    const map = new Map();
+    const todayKey = toDateKey(new Date());
+    fixtures.forEach((m) => {
+      const d = parseMatchDate(m.startTime);
+      const key = d ? toDateKey(d) : (m.status === 'live' ? todayKey : null);
+      if (key) {
+        map.set(key, (map.get(key) || 0) + 1);
+      }
+    });
+    return map;
+  }, [fixtures]);
 
   // Filtered Matches
   const filteredMatches = useMemo(() => {
+    const todayKey = toDateKey(new Date());
     return fixtures.filter((m) => {
       // 1. Status Filter
       if (statusFilter === 'live' && m.status !== 'live') return false;
@@ -298,11 +307,9 @@ export default function Matches() {
 
       // 2. Date Filter (skip if viewing all or filtering for Live)
       if (selectedDate !== 'all' && statusFilter !== 'live') {
-        const matchDateKey = m.startTime
-          ? toDateKey(new Date(Number(m.startTime)))
-          : null;
-        if (matchDateKey && matchDateKey !== selectedDate) {
-          const todayKey = toDateKey(new Date());
+        const parsedDate = parseMatchDate(m.startTime);
+        const matchDateKey = parsedDate ? toDateKey(parsedDate) : null;
+        if (matchDateKey !== selectedDate) {
           if (selectedDate === todayKey && m.status === 'live') {
             // Keep live matches visible when Today is selected
           } else {
@@ -355,10 +362,14 @@ export default function Matches() {
     if (indiaMatches.length > 0) {
       // Prioritize Senior India Men/Women over 'A' / 'U19' teams
       const isSeniorIndia = (m) => {
+        const isSeniorTeam = (name, shortName) => {
+          if (!isIndiaTeam(name, shortName)) return false;
+          const combined = `${name || ''} ${shortName || ''}`.toLowerCase();
+          return !/\b(a|u19|u-19|emerging)\b/i.test(combined) && !combined.includes('-a');
+        };
+        if (isSeniorTeam(m.team1, m.team1Short) || isSeniorTeam(m.team2, m.team2Short)) return true;
         const keys = [m.team1Key, m.team2Key].map((k) => String(k || '').toUpperCase());
-        if (keys.includes('O') || keys.includes('16')) return true;
-        const str = [m.team1, m.team2, m.team1Short, m.team2Short].join(' ').toLowerCase();
-        return (str.includes('india') || str.includes('ind')) && !str.includes(' a') && !str.includes('-a') && !str.includes(' u19');
+        return keys.includes('O') || keys.includes('16');
       };
 
       const seniorMatches = indiaMatches.filter(isSeniorIndia);
@@ -405,13 +416,12 @@ export default function Matches() {
       {/* ================= 1. HEADER & CONTROLS ================= */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
         <div>
-          <span className="md-label">MATCH CENTER // REAL-TIME FIXTURES</span>
-          <div className="flex items-center gap-3 mt-1">
-            <h1 className="font-display text-4xl sm:text-5xl tracking-wide text-[#f5f6ff] flex items-center gap-3">
+          <div className="flex items-center gap-3">
+            <h1 className="font-display text-4xl sm:text-5xl tracking-wide text-black flex items-center gap-3">
               <span>MATCHES</span>
             </h1>
 
-            {/* Glowing Live Count Badge */}
+            {/* Live Count Badge */}
             {counts.live > 0 && (
               <div className="md-tag md-tag-red">
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
@@ -419,7 +429,7 @@ export default function Matches() {
               </div>
             )}
           </div>
-          <p className="text-xs font-mono text-[#7d8099] mt-1">
+          <p className="text-xs font-mono text-neutral-600 mt-1">
             Real-time cricket scores, live ball feeds, commentary & tournament schedules
           </p>
         </div>
@@ -433,7 +443,7 @@ export default function Matches() {
             className="md-btn md-btn-ghost text-xs"
             title="Refresh live fixtures"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#1fe0ff]' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-sky-600' : ''}`} />
             <span>{isRefreshing ? 'Syncing...' : 'Sync'}</span>
           </button>
 
@@ -452,13 +462,13 @@ export default function Matches() {
           </button>
 
           {/* View Mode Switcher: Cards vs Compact List */}
-          <div className="flex items-center p-1 rounded-lg border border-white/[0.08] bg-white/[0.03]">
+          <div className="flex items-center p-1 rounded-lg border border-neutral-200 bg-neutral-100">
             <button
               onClick={() => handleViewChange('grid')}
               className={`p-1.5 rounded transition-all cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-gradient-to-r from-[#ff2b4a] to-[#a3001c] text-white shadow-xs'
-                  : 'text-[#7d8099] hover:text-[#f5f6ff]'
+                  ? 'bg-black text-white shadow-xs'
+                  : 'text-neutral-600 hover:text-black'
               }`}
               title="Cards Grid View"
             >
@@ -468,8 +478,8 @@ export default function Matches() {
               onClick={() => handleViewChange('compact')}
               className={`p-1.5 rounded transition-all cursor-pointer ${
                 viewMode === 'compact'
-                  ? 'bg-gradient-to-r from-[#ff2b4a] to-[#a3001c] text-white shadow-xs'
-                  : 'text-[#7d8099] hover:text-[#f5f6ff]'
+                  ? 'bg-black text-white shadow-xs'
+                  : 'text-neutral-600 hover:text-black'
               }`}
               title="Compact Match List"
             >
@@ -479,69 +489,27 @@ export default function Matches() {
         </div>
       </div>
 
-      {/* ================= 2. DATE STRIP CAROUSEL ================= */}
-      <div className="relative border border-white/[0.08] rounded-xl bg-white/[0.02] backdrop-blur-md p-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-          <button
-            onClick={() => setSelectedDate('all')}
-            className={`flex-none px-4 py-2 rounded-lg text-xs font-hud font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              selectedDate === 'all'
-                ? 'bg-gradient-to-r from-[#ff2b4a] to-[#a3001c] text-white shadow-[0_4px_12px_rgba(255,43,74,0.5)]'
-                : 'text-[#7d8099] hover:text-[#f5f6ff] hover:bg-white/[0.04]'
-            }`}
-          >
-            All Dates
-          </button>
-
-          <div className="h-6 w-px bg-white/[0.08] mx-1 flex-none" />
-
-          {dateStrip.map((item) => {
-            const isSelected = selectedDate === item.dateKey;
-            return (
-              <button
-                key={item.dateKey}
-                onClick={() => {
-                  setSelectedDate(item.dateKey);
-                  if (statusFilter === 'live') {
-                    setStatusFilter('all');
-                  }
-                }}
-                className={`flex-1 min-w-[76px] md:min-w-[90px] py-1.5 px-2 rounded-lg flex flex-col items-center justify-center transition-all cursor-pointer border ${
-                  isSelected
-                    ? 'bg-gradient-to-r from-[#ff2b4a] to-[#a3001c] text-white border-transparent shadow-[0_4px_12px_rgba(255,43,74,0.5)]'
-                    : item.isToday
-                    ? 'bg-[#1fe0ff]/10 border-[#1fe0ff]/30 text-[#1fe0ff] hover:bg-[#1fe0ff]/15'
-                    : 'bg-transparent border-transparent text-[#7d8099] hover:text-[#f5f6ff] hover:bg-white/[0.04]'
-                }`}
-              >
-                <span
-                  className={`text-[9px] tracking-wider uppercase font-mono font-semibold ${
-                    isSelected
-                      ? 'text-white/80'
-                      : item.isToday
-                      ? 'text-[#1fe0ff]'
-                      : 'text-[#7d8099]'
-                  }`}
-                >
-                  {item.label}
-                </span>
-                <span className="text-sm font-extrabold font-mono mt-0.5">
-                  {item.dayNum} {item.monthStr}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* ================= 2. MATCH CALENDAR ================= */}
+      <MatchCalendar
+        selectedDate={selectedDate}
+        onSelectDate={(dateKey) => {
+          setSelectedDate(dateKey);
+          if (statusFilter === 'live' && dateKey !== 'all') {
+            setStatusFilter('all');
+          }
+        }}
+        availableDateCounts={availableDateCounts}
+        totalMatches={fixtures.length}
+      />
 
       {/* ================= 3. SPOTLIGHT HERO: ALWAYS INDIA MATCH IF PRESENT ================= */}
       {spotlightMatch && (
         <div
           onClick={() => navigate(`/matches/${encodeURIComponent(spotlightMatch.key)}`)}
-          className="md-panel p-6 md:p-8 cursor-pointer group hover:border-[#1fe0ff]/60 transition-all duration-300"
+          className="md-panel p-6 md:p-8 cursor-pointer group hover:border-black transition-all duration-200"
         >
           {/* Top Row: Format, Series, Venue & Status Badge */}
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs mb-6 relative z-10 border-b border-white/[0.08] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs mb-6 relative z-10 border-b border-neutral-200 pb-3">
             <div className="flex items-center gap-2">
               {isIndiaMatch(spotlightMatch) ? (
                 <span className="md-tag md-tag-red flex items-center gap-1 font-mono">
@@ -557,16 +525,16 @@ export default function Matches() {
               <span className="md-tag md-tag-cyan font-mono">
                 {spotlightMatch.format || 'CRICKET'}
               </span>
-              <span className="text-[#7d8099]">·</span>
-              <span className="font-hud font-bold text-[#f5f6ff] tracking-wide truncate max-w-[260px] md:max-w-md">
+              <span className="text-neutral-400">·</span>
+              <span className="font-bold text-black tracking-wide truncate max-w-[260px] md:max-w-md">
                 {spotlightMatch.seriesName}
               </span>
             </div>
 
             <div className="flex items-center gap-3">
               {spotlightMatch.venue && (
-                <div className="hidden sm:flex items-center gap-1 text-[#7d8099] text-xs font-mono">
-                  <MapPin className="w-3.5 h-3.5 text-[#1fe0ff]" />
+                <div className="hidden sm:flex items-center gap-1 text-neutral-600 text-xs font-mono">
+                  <MapPin className="w-3.5 h-3.5 text-sky-600" />
                   <span className="truncate max-w-[220px]">{spotlightMatch.venue}</span>
                 </div>
               )}
@@ -579,12 +547,12 @@ export default function Matches() {
                 </div>
               ) : spotlightMatch.status === 'completed' ? (
                 <div className="md-tag md-tag-cyan">
-                  <Trophy className="w-3 h-3 text-[#001a20]" />
+                  <Trophy className="w-3 h-3 text-sky-700" />
                   <span>{spotlightMatch.statusText || 'Finished'}</span>
                 </div>
               ) : (
                 <div className="md-tag md-tag-mute font-mono">
-                  <Clock className="w-3 h-3 text-[#ffc23d]" />
+                  <Clock className="w-3 h-3 text-amber-600" />
                   <span>{formatMatchTime(spotlightMatch.startTime) || 'Upcoming'}</span>
                 </div>
               )}
@@ -597,21 +565,21 @@ export default function Matches() {
             <div className="md:col-span-5 flex items-center gap-4">
               <Flag src={spotlightMatch.team1Flag} name={spotlightMatch.team1} size="w-14 h-14 md:w-16 md:h-16" />
               <div>
-                <h3 className="font-display text-2xl sm:text-4xl text-[#f5f6ff] tracking-wide group-hover:text-[#1fe0ff] transition-colors">
+                <h3 className="font-display text-2xl sm:text-4xl text-black tracking-wide group-hover:text-sky-700 transition-colors">
                   {spotlightMatch.team1}
                 </h3>
-                <div className="text-2xl sm:text-3xl font-mono font-bold text-[#1fe0ff] tracking-tight mt-0.5">
+                <div className="text-2xl sm:text-3xl font-mono font-bold text-black tracking-tight mt-0.5">
                   {splitScoreAndOvers(spotlightMatch.score1).score !== 'Yet to bat' ? (
                     <span>
                       {splitScoreAndOvers(spotlightMatch.score1).score}
                       {splitScoreAndOvers(spotlightMatch.score1).overs && (
-                        <span className="text-sm text-[#7d8099] ml-1.5 font-normal">
+                        <span className="text-sm text-neutral-500 ml-1.5 font-normal">
                           ({splitScoreAndOvers(spotlightMatch.score1).overs} ov)
                         </span>
                       )}
                     </span>
                   ) : (
-                    <span className="text-sm font-mono text-[#7d8099]">
+                    <span className="text-sm font-mono text-neutral-500">
                       {spotlightMatch.status === 'upcoming' ? 'Upcoming' : 'Yet to bat'}
                     </span>
                   )}
@@ -620,28 +588,28 @@ export default function Matches() {
             </div>
 
             {/* VS Middle Pillar */}
-            <div className="md:col-span-1 text-center font-display text-2xl text-[#7d8099] hidden md:block">
+            <div className="md:col-span-1 text-center font-display text-2xl text-neutral-400 hidden md:block">
               VS
             </div>
 
             {/* Team 2 */}
             <div className="md:col-span-5 flex items-center justify-between md:justify-end gap-4 text-right">
               <div className="order-2 md:order-1">
-                <h3 className="font-display text-2xl sm:text-4xl text-[#f5f6ff] tracking-wide group-hover:text-[#1fe0ff] transition-colors">
+                <h3 className="font-display text-2xl sm:text-4xl text-black tracking-wide group-hover:text-sky-700 transition-colors">
                   {spotlightMatch.team2}
                 </h3>
-                <div className="text-2xl sm:text-3xl font-mono font-bold text-[#1fe0ff] tracking-tight mt-0.5">
+                <div className="text-2xl sm:text-3xl font-mono font-bold text-black tracking-tight mt-0.5">
                   {splitScoreAndOvers(spotlightMatch.score2).score !== 'Yet to bat' ? (
                     <span>
                       {splitScoreAndOvers(spotlightMatch.score2).score}
                       {splitScoreAndOvers(spotlightMatch.score2).overs && (
-                        <span className="text-sm text-[#7d8099] ml-1.5 font-normal">
+                        <span className="text-sm text-neutral-500 ml-1.5 font-normal">
                           ({splitScoreAndOvers(spotlightMatch.score2).overs} ov)
                         </span>
                       )}
                     </span>
                   ) : (
-                    <span className="text-sm font-mono text-[#7d8099]">
+                    <span className="text-sm font-mono text-neutral-500">
                       {spotlightMatch.status === 'upcoming' ? 'Upcoming' : 'Yet to bat'}
                     </span>
                   )}
@@ -654,9 +622,9 @@ export default function Matches() {
           </div>
 
           {/* Bottom Banner: Status Note & Enter Match Center */}
-          <div className="mt-6 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs relative z-10">
-            <div className="flex items-center gap-2 text-[#c4c6d8] font-hud">
-              <Activity className="w-3.5 h-3.5 text-[#1fe0ff]" />
+          <div className="mt-6 pt-4 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-3 text-xs relative z-10">
+            <div className="flex items-center gap-2 text-neutral-800">
+              <Activity className="w-3.5 h-3.5 text-sky-600" />
               <span className="font-semibold">
                 {spotlightMatch.status === 'live'
                   ? computeMatchEquation(spotlightMatch)
@@ -664,7 +632,7 @@ export default function Matches() {
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 font-hud font-bold uppercase tracking-wider text-[#1fe0ff] group-hover:text-white transition-colors">
+            <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-sky-700 group-hover:text-black transition-colors">
               <span>Enter Match Center</span>
               <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </div>
@@ -678,7 +646,7 @@ export default function Matches() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="md-dot md-dot-red" />
-              <span className="font-hud font-bold text-sm tracking-wider uppercase text-[#f5f6ff]">
+              <span className="font-bold text-sm tracking-wider uppercase text-black">
                 Live Cricket Broadcasts
               </span>
               <div className="md-tag md-tag-red">
@@ -725,20 +693,20 @@ export default function Matches() {
                     setSelectedDate('all');
                   }
                 }}
-                className={`flex-none px-3.5 py-2 text-xs font-hud font-bold tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 rounded-lg border ${
+                className={`flex-none px-3.5 py-2 text-xs font-bold tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 rounded-lg border ${
                   active
-                    ? 'bg-gradient-to-r from-[#ff2b4a] to-[#a3001c] text-white border-transparent shadow-[0_4px_15px_-4px_rgba(255,43,74,0.7)]'
-                    : 'bg-white/[0.03] border-white/[0.08] text-[#7d8099] hover:text-[#f5f6ff] hover:bg-white/[0.06]'
+                    ? 'bg-black text-white border-black shadow-xs'
+                    : 'bg-white border-neutral-200 text-neutral-700 hover:text-black hover:bg-neutral-50'
                 }`}
               >
                 {Icon && (
                   <Icon
                     className={`w-3.5 h-3.5 ${
                       tab.isLive
-                        ? 'text-[#ff2b4a] animate-pulse'
+                        ? 'text-red-600 animate-pulse'
                         : tab.isStar
-                        ? 'text-[#ffc23d] fill-[#ffc23d]'
-                        : 'text-[#7d8099]'
+                        ? 'text-amber-500 fill-amber-500'
+                        : active ? 'text-white' : 'text-neutral-500'
                     }`}
                   />
                 )}
@@ -746,8 +714,8 @@ export default function Matches() {
                 <span
                   className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded ${
                     active
-                      ? 'bg-black/40 text-white'
-                      : 'bg-white/[0.06] text-[#7d8099]'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-neutral-100 text-neutral-700'
                   }`}
                 >
                   {tab.count}
@@ -760,7 +728,7 @@ export default function Matches() {
         {/* Search Bar & Format Chips */}
         <div className="flex items-center gap-2.5">
           {/* Format Selectors */}
-          <div className="hidden sm:flex items-center gap-1 p-1 rounded-lg border border-white/[0.08] bg-white/[0.03] text-xs font-hud font-bold uppercase">
+          <div className="hidden sm:flex items-center gap-1 p-1 rounded-lg border border-neutral-200 bg-neutral-100 text-xs font-bold uppercase">
             {[
               { id: 'all', label: 'All' },
               { id: 'T20', label: 'T20' },
@@ -772,8 +740,8 @@ export default function Matches() {
                 onClick={() => setFormatFilter(fmt.id)}
                 className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
                   formatFilter === fmt.id
-                    ? 'bg-gradient-to-r from-[#ff2b4a] to-[#a3001c] text-white shadow-xs'
-                    : 'text-[#7d8099] hover:text-[#f5f6ff]'
+                    ? 'bg-black text-white shadow-xs'
+                    : 'text-neutral-600 hover:text-black'
                 }`}
               >
                 {fmt.label}
@@ -783,18 +751,18 @@ export default function Matches() {
 
           {/* Quick Search Input */}
           <div className="relative flex-1 sm:w-60">
-            <Search className="w-3.5 h-3.5 text-[#7d8099] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search teams, series..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-7 py-2 text-xs rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#f5f6ff] placeholder-[#7d8099] focus:outline-none focus:border-[#1fe0ff] transition-colors font-hud"
+              className="w-full pl-8 pr-7 py-2 text-xs rounded-lg border border-neutral-200 bg-white text-black placeholder-neutral-400 focus:outline-none focus:border-black transition-colors"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7d8099] hover:text-[#f5f6ff]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1009,116 +977,110 @@ function MatchCard({ match, isStarred, onToggleStar, onClick }) {
   return (
     <div
       onClick={onClick}
-      className={`md-card group relative flex flex-col justify-between p-4 cursor-pointer transition-all ${
-        isLive ? 'md-card-accent-red hover:border-[#ff2b4a]/60' : 'hover:border-[#1fe0ff]/50'
+      className={`md-card group relative flex flex-col justify-between cursor-pointer transition-all ${
+        isLive ? 'md-card-accent-red' : isCompleted ? 'md-card-accent-cyan' : ''
       }`}
     >
-      <div>
-        {/* Top Line: Subheader & Live Badge / FT / Time */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="text-[10px] font-mono text-[#7d8099] uppercase tracking-wider truncate flex-1 min-w-0">
-            {headerText || match.seriesName || 'Match'}
-          </div>
+      {/* Top Header Strip */}
+      <div className="px-4 py-2.5 bg-neutral-50 border-b border-neutral-100 flex items-center justify-between gap-2">
+        <div className="text-[10px] font-mono text-neutral-500 uppercase tracking-wider truncate flex-1 min-w-0">
+          {headerText || match.seriesName || 'Match'}
+        </div>
 
-          <div className="flex items-center gap-2 flex-none">
-            {/* Status indicator */}
-            {isLive ? (
-              <div className="md-tag md-tag-red">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                <span>Live</span>
-              </div>
-            ) : isCompleted ? (
-              <span className="md-tag md-tag-cyan">
-                RESULT
-              </span>
-            ) : (
-              <span className="text-[11px] font-mono text-[#ffc23d]">
-                {formatMatchTime(match.startTime) || 'Upcoming'}
+        <div className="flex items-center gap-1.5 flex-none">
+          {isLive ? (
+            <div className="md-tag md-tag-red">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+              <span>Live</span>
+            </div>
+          ) : isCompleted ? (
+            <span className="md-tag md-tag-cyan">
+              RESULT
+            </span>
+          ) : (
+            <span className="text-[11px] font-mono text-amber-700 font-semibold">
+              {formatMatchTime(match.startTime) || 'Upcoming'}
+            </span>
+          )}
+
+          <button
+            onClick={onToggleStar}
+            className={`p-1 rounded transition-colors cursor-pointer ${
+              isStarred
+                ? 'text-amber-500 hover:text-amber-600'
+                : 'text-neutral-400 hover:text-black'
+            }`}
+            title={isStarred ? 'Remove from favorites' : 'Add to favorites'}
+          >
+            <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-amber-500 text-amber-500' : ''}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Middle Teams & Scores */}
+      <div className="p-4 space-y-3">
+        {/* Team 1 */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Flag src={match.team1Flag} name={match.team1} size="w-6 h-6" textSize="text-[10px]" />
+            <span className="font-bold text-sm text-black group-hover:text-sky-700 transition-colors truncate">
+              {match.team1Short || match.team1}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 flex-none font-mono">
+            <span className="font-bold text-sm tracking-tight text-black">
+              {t1.score}
+            </span>
+            {t1.overs && (
+              <span className="text-xs text-neutral-500 font-medium">
+                {t1.overs}
               </span>
             )}
-
-            {/* Favorite Star Button */}
-            <button
-              onClick={onToggleStar}
-              className={`p-1 rounded transition-colors cursor-pointer ${
-                isStarred
-                  ? 'text-[#ffc23d] hover:text-amber-400'
-                  : 'text-[#7d8099] hover:text-white'
-              }`}
-              title={isStarred ? 'Remove from favorites' : 'Add to favorites'}
-            >
-              <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-[#ffc23d] text-[#ffc23d]' : ''}`} />
-            </button>
+            {isBatting1 && <BatIcon />}
           </div>
         </div>
 
-        {/* Middle Teams & Scores */}
-        <div className="space-y-2.5 py-1">
-          {/* Team 1 */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Flag src={match.team1Flag} name={match.team1} size="w-6 h-6" textSize="text-[10px]" />
-              <span className="font-hud font-bold text-sm text-[#f5f6ff] group-hover:text-[#1fe0ff] transition-colors truncate">
-                {match.team1Short || match.team1}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 flex-none font-mono">
-              <span className="font-bold text-sm tracking-tight text-[#f5f6ff]">
-                {t1.score}
-              </span>
-              {t1.overs && (
-                <span className="text-xs text-[#7d8099] font-medium">
-                  {t1.overs}
-                </span>
-              )}
-              {isBatting1 && <BatIcon />}
-            </div>
+        {/* Team 2 */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Flag src={match.team2Flag} name={match.team2} size="w-6 h-6" textSize="text-[10px]" />
+            <span className="font-bold text-sm text-black group-hover:text-sky-700 transition-colors truncate">
+              {match.team2Short || match.team2}
+            </span>
           </div>
-
-          {/* Team 2 */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Flag src={match.team2Flag} name={match.team2} size="w-6 h-6" textSize="text-[10px]" />
-              <span className="font-hud font-bold text-sm text-[#f5f6ff] group-hover:text-[#1fe0ff] transition-colors truncate">
-                {match.team2Short || match.team2}
+          <div className="flex items-center gap-1.5 flex-none font-mono">
+            <span
+              className={`font-bold text-sm tracking-tight ${
+                t2.hasBatted
+                  ? 'text-black'
+                  : 'text-neutral-500 font-mono text-xs font-normal'
+              }`}
+            >
+              {t2.score}
+            </span>
+            {t2.overs && (
+              <span className="text-xs text-neutral-500 font-medium">
+                {t2.overs}
               </span>
-            </div>
-            <div className="flex items-center gap-1.5 flex-none font-mono">
-              <span
-                className={`font-bold text-sm tracking-tight ${
-                  t2.hasBatted
-                    ? 'text-[#f5f6ff]'
-                    : 'text-[#7d8099] font-mono text-xs font-normal'
-                }`}
-              >
-                {t2.score}
-              </span>
-              {t2.overs && (
-                <span className="text-xs text-[#7d8099] font-medium">
-                  {t2.overs}
-                </span>
-              )}
-              {isBatting2 && <BatIcon />}
-            </div>
+            )}
+            {isBatting2 && <BatIcon />}
           </div>
         </div>
       </div>
 
       {/* Bottom Status / Equation line */}
-      <div className="mt-3.5 pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-xs font-hud">
+      <div className="px-4 py-2.5 border-t border-neutral-100 flex items-center justify-between text-xs bg-neutral-50 dark:bg-zinc-900/70">
         <span
           className={`truncate font-semibold ${
             isLive
-              ? 'text-[#ffc23d]'
-              : isCompleted
-              ? 'text-[#7d8099]'
-              : 'text-[#7d8099]'
+              ? 'text-amber-700'
+              : 'text-neutral-600'
           }`}
         >
           {equation || match.statusText || 'Match Center'}
         </span>
 
-        <div className="flex items-center gap-1 font-bold text-[11px] text-[#1fe0ff] group-hover:translate-x-0.5 transition-transform flex-none ml-2 uppercase tracking-wider">
+        <div className="flex items-center gap-1 font-bold text-[11px] text-sky-700 group-hover:translate-x-0.5 transition-transform flex-none ml-2 uppercase tracking-wider">
           <span>Scorecard</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </div>
@@ -1127,7 +1089,7 @@ function MatchCard({ match, isStarred, onToggleStar, onClick }) {
   );
 }
 
-// ================= COMPACT MATCH ROW (HUD STYLE) =================
+// ================= COMPACT MATCH ROW =================
 function MatchCompactRow({ match, isStarred, onToggleStar, onClick }) {
   const isLive = match.status === 'live';
   const isCompleted = match.status === 'completed';
@@ -1142,7 +1104,7 @@ function MatchCompactRow({ match, isStarred, onToggleStar, onClick }) {
   return (
     <div
       onClick={onClick}
-      className="group px-4 py-3 hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-4 cursor-pointer"
+      className="group px-4 py-3 hover:bg-neutral-50 transition-colors flex items-center justify-between gap-4 cursor-pointer"
     >
       {/* Left: Time or Status Badge */}
       <div className="w-20 sm:w-24 flex-none">
@@ -1152,30 +1114,30 @@ function MatchCompactRow({ match, isStarred, onToggleStar, onClick }) {
             <span>Live</span>
           </div>
         ) : isCompleted ? (
-          <span className="font-mono text-xs font-semibold text-[#7d8099]">
+          <span className="font-mono text-xs font-semibold text-neutral-500">
             FT
           </span>
         ) : (
-          <span className="font-mono text-xs font-medium text-[#ffc23d]">
+          <span className="font-mono text-xs font-medium text-amber-700">
             {match.startTime ? formatMatchTime(match.startTime) : 'Upcoming'}
           </span>
         )}
       </div>
 
       {/* Center: Teams & Scores */}
-      <div className="flex-1 min-w-0 space-y-1.5 font-hud">
+      <div className="flex-1 min-w-0 space-y-1.5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <Flag src={match.team1Flag} name={match.team1} size="w-5 h-5" textSize="text-[9px]" />
-            <span className="font-bold text-xs sm:text-sm text-[#f5f6ff] truncate group-hover:text-[#1fe0ff] transition-colors">
+            <span className="font-bold text-xs sm:text-sm text-black truncate group-hover:text-sky-700 transition-colors">
               {match.team1Short || match.team1}
             </span>
           </div>
           <div className="flex items-center gap-1.5 flex-none font-mono">
-            <span className="font-bold text-xs sm:text-sm text-[#f5f6ff]">
+            <span className="font-bold text-xs sm:text-sm text-black">
               {t1.score}
             </span>
-            {t1.overs && <span className="text-[11px] text-[#7d8099] font-medium">{t1.overs}</span>}
+            {t1.overs && <span className="text-[11px] text-neutral-500 font-medium">{t1.overs}</span>}
             {isBatting1 && <BatIcon />}
           </div>
         </div>
@@ -1183,7 +1145,7 @@ function MatchCompactRow({ match, isStarred, onToggleStar, onClick }) {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <Flag src={match.team2Flag} name={match.team2} size="w-5 h-5" textSize="text-[9px]" />
-            <span className="font-bold text-xs sm:text-sm text-[#f5f6ff] truncate group-hover:text-[#1fe0ff] transition-colors">
+            <span className="font-bold text-xs sm:text-sm text-black truncate group-hover:text-sky-700 transition-colors">
               {match.team2Short || match.team2}
             </span>
           </div>
@@ -1191,30 +1153,30 @@ function MatchCompactRow({ match, isStarred, onToggleStar, onClick }) {
             <span
               className={`font-bold text-xs sm:text-sm ${
                 t2.hasBatted
-                  ? 'text-[#f5f6ff]'
-                  : 'text-[#7d8099] font-mono text-xs font-normal'
+                  ? 'text-black'
+                  : 'text-neutral-500 font-mono text-xs font-normal'
               }`}
             >
               {t2.score}
             </span>
-            {t2.overs && <span className="text-[11px] text-[#7d8099] font-medium">{t2.overs}</span>}
+            {t2.overs && <span className="text-[11px] text-neutral-500 font-medium">{t2.overs}</span>}
             {isBatting2 && <BatIcon />}
           </div>
         </div>
       </div>
 
       {/* Right: Star & Action */}
-      <div className="flex items-center gap-3 flex-none pl-2 border-l border-white/[0.08]">
+      <div className="flex items-center gap-3 flex-none pl-2 border-l border-neutral-200">
         <button
           onClick={onToggleStar}
           className={`p-1 rounded transition-colors cursor-pointer ${
-            isStarred ? 'text-[#ffc23d]' : 'text-[#7d8099] hover:text-[#f5f6ff]'
+            isStarred ? 'text-amber-500' : 'text-neutral-400 hover:text-black'
           }`}
         >
-          <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-[#ffc23d] text-[#ffc23d]' : ''}`} />
+          <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-amber-500 text-amber-500' : ''}`} />
         </button>
 
-        <ChevronRight className="w-4 h-4 text-[#7d8099] group-hover:text-[#1fe0ff] transform group-hover:translate-x-0.5 transition-transform" />
+        <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-black transform group-hover:translate-x-0.5 transition-transform" />
       </div>
     </div>
   );

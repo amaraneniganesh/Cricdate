@@ -30,6 +30,11 @@ export default function PlayerDetail() {
   const [imgError, setImgError] = useState(false);
   const [jerseyFailed, setJerseyFailed] = useState(false);
 
+  useEffect(() => {
+    const name = data?.basicInfo?.name || data?.name;
+    document.title = name ? `Cricdate | ${name}` : 'Cricdate | Player Profile';
+  }, [data]);
+
   const loadPlayer = async () => {
     if (!playerKey) return;
     setLoading(true);
@@ -69,7 +74,7 @@ export default function PlayerDetail() {
   if (error || !data) {
     return (
       <div className="text-center py-24 space-y-4 md-rise">
-        <p className="text-[#7d8099] font-hud text-lg">{error || 'Player profile could not be loaded.'}</p>
+        <p className="text-neutral-500 font-hud text-lg">{error || 'Player profile could not be loaded.'}</p>
         <button
           onClick={() => navigate(-1)}
           className="md-btn md-btn-ghost"
@@ -145,7 +150,7 @@ export default function PlayerDetail() {
           onClick={loadPlayer}
           className="md-btn md-btn-ghost text-xs"
         >
-          <RefreshCw className="w-3.5 h-3.5 mr-1.5 text-[#1fe0ff]" />
+          <RefreshCw className="w-3.5 h-3.5 mr-1.5 text-sky-600" />
           <span>Refresh</span>
         </button>
       </div>
@@ -191,21 +196,21 @@ export default function PlayerDetail() {
           {/* Player Name and Header Details */}
           <div className="flex-1 text-center md:text-left space-y-3 pb-6">
             <div className="space-y-0.5">
-              <span className="block font-hud font-bold text-xl md:text-2xl text-[#7d8099] tracking-wider uppercase">
+              <span className="block font-hud font-bold text-xl md:text-2xl text-neutral-500 tracking-wider uppercase">
                 {basicInfo.firstName}
               </span>
-              <h1 className="block font-display text-4xl md:text-6xl tracking-wide text-[#f5f6ff]">
+              <h1 className="block font-display text-4xl md:text-6xl tracking-wide text-black">
                 {basicInfo.lastName || basicInfo.name}
               </h1>
             </div>
 
             {/* Sub-meta: Country, Age, Batting/Bowling style */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs text-[#c4c6d8] font-hud font-semibold">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs text-neutral-800 font-hud font-semibold">
               <div className="flex items-center gap-1.5 md-tag md-tag-cyan">
                 {basicInfo.primaryTeamFlag ? (
                   <Flag src={basicInfo.primaryTeamFlag} name={basicInfo.nationality} size="w-3.5 h-3.5" />
                 ) : (
-                  <Activity className="w-3 h-3 text-[#1fe0ff]" />
+                  <Activity className="w-3 h-3 text-sky-600" />
                 )}
                 <span>
                   {basicInfo.primaryTeamCode || basicInfo.nationality}
@@ -227,7 +232,7 @@ export default function PlayerDetail() {
         </div>
 
         {/* Tab Navigation Bar */}
-        <div className="flex items-center gap-2 px-6 md:px-10 border-t border-white/[0.08] bg-black/40 overflow-x-auto scrollbar-none pt-2">
+        <div className="flex items-center gap-2 px-6 md:px-10 border-t border-neutral-200 bg-black/40 overflow-x-auto scrollbar-none pt-2">
           {[
             { id: 'overview', label: 'Overview' },
             { id: 'matches', label: 'Matches' },
@@ -251,8 +256,8 @@ export default function PlayerDetail() {
       {activeTab === 'overview' && (
         <div className="space-y-8">
           {/* Main Title */}
-          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
-            <h2 className="font-display text-2xl md:text-3xl tracking-wide text-[#f5f6ff]">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
+            <h2 className="font-display text-2xl md:text-3xl tracking-wide text-black">
               {basicInfo.name} // CAREER INTELLIGENCE & FORM
             </h2>
           </div>
@@ -261,7 +266,7 @@ export default function PlayerDetail() {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <span className="md-dot md-dot-cyan" />
-              <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-[#f5f6ff]">
+              <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-black">
                 Recent Form Feed
               </h3>
             </div>
@@ -269,11 +274,11 @@ export default function PlayerDetail() {
             {/* Batting Recent Form */}
             {recentForm?.batting?.length > 0 && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono text-[#7d8099]">
-                  <span className="font-bold text-[#c4c6d8] uppercase">Batting Recent Matches</span>
+                <div className="flex items-center justify-between text-xs font-mono text-neutral-500">
+                  <span className="font-bold text-neutral-800 uppercase">Batting Recent Matches</span>
                   <button
                     onClick={() => setActiveTab('matches')}
-                    className="text-[#1fe0ff] hover:underline font-semibold flex items-center gap-0.5"
+                    className="text-sky-600 hover:underline font-semibold flex items-center gap-0.5"
                   >
                     <span>View All Matches</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -294,12 +299,12 @@ export default function PlayerDetail() {
                       <CardComponent
                         key={idx}
                         {...linkProps}
-                        className="md-card min-w-[130px] md:min-w-[145px] p-4 text-center flex flex-col justify-center items-center group hover:border-[#1fe0ff]/50"
+                        className="md-card min-w-[130px] md:min-w-[145px] p-4 text-center flex flex-col justify-center items-center group hover:border-black"
                       >
-                        <div className="text-xl font-bold font-mono text-[#1fe0ff]">
+                        <div className="text-xl font-bold font-mono text-sky-600">
                           {item.displayScore}
                         </div>
-                        <div className="text-[11px] font-mono text-[#7d8099] mt-1 truncate max-w-[120px]">
+                        <div className="text-[11px] font-mono text-neutral-500 mt-1 truncate max-w-[120px]">
                           {item.subLabel}
                         </div>
                       </CardComponent>
@@ -312,11 +317,11 @@ export default function PlayerDetail() {
             {/* Bowling Recent Form */}
             {recentForm?.bowling?.length > 0 && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono text-[#7d8099]">
-                  <span className="font-bold text-[#c4c6d8] uppercase">Bowling Recent Matches</span>
+                <div className="flex items-center justify-between text-xs font-mono text-neutral-500">
+                  <span className="font-bold text-neutral-800 uppercase">Bowling Recent Matches</span>
                   <button
                     onClick={() => setActiveTab('matches')}
-                    className="text-[#1fe0ff] hover:underline font-semibold flex items-center gap-0.5"
+                    className="text-sky-600 hover:underline font-semibold flex items-center gap-0.5"
                   >
                     <span>View All Matches</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -337,12 +342,12 @@ export default function PlayerDetail() {
                       <CardComponent
                         key={idx}
                         {...linkProps}
-                        className="md-card min-w-[130px] md:min-w-[145px] p-4 text-center flex flex-col justify-center items-center group hover:border-[#1fe0ff]/50"
+                        className="md-card min-w-[130px] md:min-w-[145px] p-4 text-center flex flex-col justify-center items-center group hover:border-black"
                       >
-                        <div className="text-xl font-bold font-mono text-[#ffc23d]">
+                        <div className="text-xl font-bold font-mono text-amber-600">
                           {item.displayFigures}
                         </div>
-                        <div className="text-[11px] font-mono text-[#7d8099] mt-1 truncate max-w-[120px]">
+                        <div className="text-[11px] font-mono text-neutral-500 mt-1 truncate max-w-[120px]">
                           {item.subLabel}
                         </div>
                       </CardComponent>
@@ -357,7 +362,7 @@ export default function PlayerDetail() {
           <div className="space-y-6">
             <div className="flex items-center gap-2">
               <span className="md-dot md-dot-red" />
-              <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-[#f5f6ff]">
+              <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-black">
                 Comprehensive Career Records
               </h3>
             </div>
@@ -365,15 +370,15 @@ export default function PlayerDetail() {
             {/* Batting Table */}
             {careerStats?.batting?.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-[#ffc23d]">Batting Records</h4>
+                <h4 className="text-xs font-mono uppercase tracking-wider text-amber-600">Batting Records</h4>
                 <div className="md-panel overflow-x-auto">
                   <table className="w-full text-left text-xs font-hud">
-                    <thead className="bg-white/[0.04] font-mono text-[11px] text-[#7d8099] uppercase tracking-wider border-b border-white/[0.08]">
+                    <thead className="bg-neutral-50 font-mono text-[11px] text-neutral-500 uppercase tracking-wider border-b border-neutral-200">
                       <tr>
                         <th className="p-3 text-left">Format</th>
                         <th className="p-3 text-right">Mat</th>
                         <th className="p-3 text-right">Inn</th>
-                        <th className="p-3 text-right font-bold text-[#f5f6ff]">Runs</th>
+                        <th className="p-3 text-right font-bold text-black">Runs</th>
                         <th className="p-3 text-right">100s</th>
                         <th className="p-3 text-right">50s</th>
                         <th className="p-3 text-right">HS</th>
@@ -381,24 +386,24 @@ export default function PlayerDetail() {
                         <th className="p-3 text-right">Avg</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.06] font-mono">
+                    <tbody className="divide-y divide-neutral-200 font-mono">
                       {careerStats.batting.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="p-3 font-hud font-bold text-sm text-[#f5f6ff]">
+                        <tr key={idx} className="hover:bg-neutral-50 transition-colors">
+                          <td className="p-3 font-hud font-bold text-sm text-black">
                             {row.format}
                           </td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.mat}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.inn}</td>
-                          <td className="p-3 text-right font-bold text-sm text-[#1fe0ff]">{row.r}</td>
-                          <td className="p-3 text-right text-[#ffc23d] font-bold">{row.hundreds}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.fifties}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">
+                          <td className="p-3 text-right text-neutral-800">{row.mat}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.inn}</td>
+                          <td className="p-3 text-right font-bold text-sm text-sky-600">{row.r}</td>
+                          <td className="p-3 text-right text-amber-600 font-bold">{row.hundreds}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.fifties}</td>
+                          <td className="p-3 text-right text-neutral-800">
                             {row.hsMatchKey ? (
                               <Link
                                 to={`/matches/${encodeURIComponent(row.hsMatchKey)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[#1fe0ff] hover:underline font-bold"
+                                className="text-sky-600 hover:underline font-bold"
                               >
                                 {row.hs}
                               </Link>
@@ -406,8 +411,8 @@ export default function PlayerDetail() {
                               row.hs
                             )}
                           </td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.sr}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.avg}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.sr}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.avg}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -419,15 +424,15 @@ export default function PlayerDetail() {
             {/* Bowling Table */}
             {careerStats?.bowling?.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-[#1fe0ff]">Bowling Records</h4>
+                <h4 className="text-xs font-mono uppercase tracking-wider text-sky-600">Bowling Records</h4>
                 <div className="md-panel overflow-x-auto">
                   <table className="w-full text-left text-xs font-hud">
-                    <thead className="bg-white/[0.04] font-mono text-[11px] text-[#7d8099] uppercase tracking-wider border-b border-white/[0.08]">
+                    <thead className="bg-neutral-50 font-mono text-[11px] text-neutral-500 uppercase tracking-wider border-b border-neutral-200">
                       <tr>
                         <th className="p-3 text-left">Format</th>
                         <th className="p-3 text-right">Mat</th>
                         <th className="p-3 text-right">Inn</th>
-                        <th className="p-3 text-right font-bold text-[#f5f6ff]">Wkts</th>
+                        <th className="p-3 text-right font-bold text-black">Wkts</th>
                         <th className="p-3 text-right">Econ</th>
                         <th className="p-3 text-right">Avg</th>
                         <th className="p-3 text-right">Best</th>
@@ -436,21 +441,21 @@ export default function PlayerDetail() {
                         <th className="p-3 text-right">SR</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.06] font-mono">
+                    <tbody className="divide-y divide-neutral-200 font-mono">
                       {careerStats.bowling.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="p-3 font-hud font-bold text-sm text-[#f5f6ff]">
+                        <tr key={idx} className="hover:bg-neutral-50 transition-colors">
+                          <td className="p-3 font-hud font-bold text-sm text-black">
                             {row.format}
                           </td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.mat}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.inn}</td>
-                          <td className="p-3 text-right font-bold text-sm text-[#ff2b4a]">{row.w}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.econ}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.avg}</td>
-                          <td className="p-3 text-right text-[#ffc23d] font-bold">{row.best}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.w3}</td>
-                          <td className="p-3 text-right text-[#ff2b4a] font-bold">{row.w5}</td>
-                          <td className="p-3 text-right text-[#c4c6d8]">{row.sr}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.mat}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.inn}</td>
+                          <td className="p-3 text-right font-bold text-sm text-red-600">{row.w}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.econ}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.avg}</td>
+                          <td className="p-3 text-right text-amber-600 font-bold">{row.best}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.w3}</td>
+                          <td className="p-3 text-right text-red-600 font-bold">{row.w5}</td>
+                          <td className="p-3 text-right text-neutral-800">{row.sr}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -465,15 +470,15 @@ export default function PlayerDetail() {
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <span className="md-dot md-dot-cyan" />
-                <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-[#f5f6ff]">
+                <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-black">
                   Career Debut Information
                 </h3>
               </div>
 
-              <div className="md-panel p-2 divide-y divide-white/[0.06]">
+              <div className="md-panel p-2 divide-y divide-neutral-200">
                 {debuts.map((deb, idx) => (
                   <div key={idx} className="p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs font-hud">
-                    <span className="sm:col-span-3 font-mono text-[#7d8099] uppercase tracking-wider">
+                    <span className="sm:col-span-3 font-mono text-neutral-500 uppercase tracking-wider">
                       {deb.label}
                     </span>
                     {deb.matchKey ? (
@@ -481,13 +486,13 @@ export default function PlayerDetail() {
                         to={`/matches/${encodeURIComponent(deb.matchKey)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="sm:col-span-9 font-bold text-[#1fe0ff] hover:underline cursor-pointer inline-flex items-center gap-1.5 group"
+                        className="sm:col-span-9 font-bold text-sky-600 hover:underline cursor-pointer inline-flex items-center gap-1.5 group"
                       >
                         <span>{deb.matchDesc}</span>
                         <ExternalLink className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100 transition-opacity" />
                       </Link>
                     ) : (
-                      <span className="sm:col-span-9 font-medium text-[#c4c6d8]">
+                      <span className="sm:col-span-9 font-medium text-neutral-800">
                         {deb.matchDesc}
                       </span>
                     )}
@@ -501,13 +506,13 @@ export default function PlayerDetail() {
           <div className="space-y-5">
             <div className="flex items-center gap-2">
               <span className="md-dot md-dot-gold" />
-              <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-[#f5f6ff]">
+              <h3 className="font-hud font-bold text-sm tracking-wider uppercase text-black">
                 Player Attributes & Biography
               </h3>
             </div>
 
             {/* Profile Attributes Grid */}
-            <div className="md-card p-2 divide-y divide-white/[0.06] text-xs font-hud">
+            <div className="md-card p-2 divide-y divide-neutral-200 text-xs font-hud">
               {[
                 { label: 'Name', value: basicInfo.name },
                 { label: 'Gender', value: basicInfo.gender },
@@ -520,8 +525,8 @@ export default function PlayerDetail() {
                 { label: 'Teams', value: basicInfo.teams },
               ].map((row, idx) => (
                 <div key={idx} className="p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                  <span className="sm:col-span-3 text-[#7d8099] font-mono uppercase tracking-wider">{row.label}</span>
-                  <span className="sm:col-span-9 font-bold text-[#f5f6ff]">
+                  <span className="sm:col-span-3 text-neutral-500 font-mono uppercase tracking-wider">{row.label}</span>
+                  <span className="sm:col-span-9 font-bold text-black">
                     {row.value}
                   </span>
                 </div>
@@ -531,10 +536,10 @@ export default function PlayerDetail() {
             {/* Bio Narrative / Summary */}
             {basicInfo.bioParagraphs?.length > 0 && (
               <div className="md-panel p-6 space-y-3">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-[#ffc23d]">
+                <h4 className="text-xs font-mono uppercase tracking-wider text-amber-600">
                   Biography Narrative
                 </h4>
-                <div className="space-y-3 text-xs md:text-sm text-[#c4c6d8] leading-relaxed font-hud">
+                <div className="space-y-3 text-xs md:text-sm text-neutral-800 leading-relaxed font-hud">
                   {basicInfo.bioParagraphs.map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
@@ -548,23 +553,23 @@ export default function PlayerDetail() {
       {/* ================= TAB 2: MATCHES ================= */}
       {activeTab === 'matches' && (
         <div className="space-y-5">
-          <div className="pb-3 border-b border-white/[0.08]">
-            <h3 className="font-display text-2xl tracking-wide text-[#f5f6ff]">
+          <div className="pb-3 border-b border-neutral-200">
+            <h3 className="font-display text-2xl tracking-wide text-black">
               Matches Played by {basicInfo.name}
             </h3>
-            <p className="text-xs font-mono text-[#7d8099] mt-1">
+            <p className="text-xs font-mono text-neutral-500 mt-1">
               Recent international and domestic matches with recorded figures.
             </p>
           </div>
 
           {matchesList.length === 0 ? (
-            <div className="p-12 text-center text-xs font-mono text-[#7d8099] md-card">
+            <div className="p-12 text-center text-xs font-mono text-neutral-500 md-card">
               No recent matches found for this player.
             </div>
           ) : (
             <div className="md-panel overflow-x-auto">
               <table className="w-full text-left text-xs font-hud">
-                <thead className="bg-white/[0.04] font-mono text-[11px] text-[#7d8099] uppercase tracking-wider border-b border-white/[0.08]">
+                <thead className="bg-neutral-50 font-mono text-[11px] text-neutral-500 uppercase tracking-wider border-b border-neutral-200">
                   <tr>
                     <th className="p-3 text-left">Opponent</th>
                     <th className="p-3 text-left">Format</th>
@@ -573,17 +578,17 @@ export default function PlayerDetail() {
                     <th className="p-3 text-right">Match</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-neutral-200">
                   {matchesList.map((m, idx) => (
-                    <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="p-3 font-bold text-sm text-[#f5f6ff]">
+                    <tr key={idx} className="hover:bg-neutral-50 transition-colors">
+                      <td className="p-3 font-bold text-sm text-black">
                         vs {m.vs}
                       </td>
-                      <td className="p-3 font-mono text-[#7d8099]">{m.format}</td>
-                      <td className="p-3 text-right font-mono font-bold text-sm text-[#1fe0ff]">
+                      <td className="p-3 font-mono text-neutral-500">{m.format}</td>
+                      <td className="p-3 text-right font-mono font-bold text-sm text-sky-600">
                         {m.batting}
                       </td>
-                      <td className="p-3 text-right font-mono font-bold text-sm text-[#ffc23d]">
+                      <td className="p-3 text-right font-mono font-bold text-sm text-amber-600">
                         {m.bowling}
                       </td>
                       <td className="p-3 text-right">
@@ -592,13 +597,13 @@ export default function PlayerDetail() {
                             to={`/matches/${encodeURIComponent(m.matchKey)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[#1fe0ff] hover:underline font-bold text-xs uppercase"
+                            className="inline-flex items-center gap-1 text-sky-600 hover:underline font-bold text-xs uppercase"
                           >
                             <span>Scorecard</span>
                             <ExternalLink className="w-3 h-3" />
                           </Link>
                         ) : (
-                          <span className="text-[#7d8099] font-mono">–</span>
+                          <span className="text-neutral-500 font-mono">–</span>
                         )}
                       </td>
                     </tr>
@@ -613,17 +618,17 @@ export default function PlayerDetail() {
       {/* ================= TAB 3: NEWS & MEDIA ================= */}
       {activeTab === 'news' && (
         <div className="space-y-5">
-          <div className="pb-3 border-b border-white/[0.08]">
-            <h3 className="font-display text-2xl tracking-wide text-[#f5f6ff]">
+          <div className="pb-3 border-b border-neutral-200">
+            <h3 className="font-display text-2xl tracking-wide text-black">
               {basicInfo.name} Photos & Media
             </h3>
-            <p className="text-xs font-mono text-[#7d8099] mt-1">
+            <p className="text-xs font-mono text-neutral-500 mt-1">
               Curated match photography and player captures.
             </p>
           </div>
 
           {media.length === 0 ? (
-            <div className="p-12 text-center text-xs font-mono text-[#7d8099] md-card">
+            <div className="p-12 text-center text-xs font-mono text-neutral-500 md-card">
               No media images available for this player.
             </div>
           ) : (
@@ -662,7 +667,7 @@ export default function PlayerDetail() {
             className="max-w-3xl w-full md-panel space-y-3 p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center text-xs font-mono text-[#7d8099]">
+            <div className="flex justify-between items-center text-xs font-mono text-neutral-500">
               <span>{basicInfo.name} Media Capture</span>
               <button
                 onClick={() => setSelectedMedia(null)}

@@ -9,6 +9,7 @@ export default function Series() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    document.title = 'Cricdate | Series';
     fetch('https://cricdate-bnd.onrender.com/api/series/upcoming')
       .then((res) => res.json())
       .then((d) => {
@@ -34,11 +35,11 @@ export default function Series() {
   return (
     <div className="space-y-6 md-rise">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+      <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
         <div>
           <span className="md-label">TOURNAMENT ARCHIVE</span>
-          <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-[#f5f6ff] flex items-center gap-2.5">
-            <Trophy className="w-6 h-6 text-[#ffc23d]" />
+          <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-black flex items-center gap-2.5">
+            <Trophy className="w-6 h-6 text-amber-600" />
             <span>FEATURED & UPCOMING SERIES</span>
           </h1>
         </div>
@@ -52,7 +53,7 @@ export default function Series() {
           <div
             key={s.sf}
             onClick={() => navigate(`/series/${s.sf}`)}
-            className="md-card p-5 cursor-pointer flex flex-col justify-between group hover:border-[#1fe0ff]/50 transition-all"
+            className="md-card p-5 cursor-pointer flex flex-col justify-between group hover:border-black transition-all"
           >
             <div>
               <div className="flex items-center justify-between mb-3 gap-2">
@@ -61,20 +62,20 @@ export default function Series() {
                   {(s.formats || []).join(' • ') || 'CRICKET'}
                 </span>
               </div>
-              <h3 className="font-hud font-bold text-lg text-[#f5f6ff] group-hover:text-[#1fe0ff] transition-colors leading-snug line-clamp-2">
+              <h3 className="font-hud font-bold text-lg text-black group-hover:text-sky-600 transition-colors leading-snug line-clamp-2">
                 {s.title}
               </h3>
-              <div className="flex items-center gap-1.5 text-xs font-mono text-[#7d8099] mt-3">
-                <Calendar className="w-3.5 h-3.5 text-[#ff2b4a]" />
+              <div className="flex items-center gap-1.5 text-xs font-mono text-neutral-500 mt-3">
+                <Calendar className="w-3.5 h-3.5 text-red-600" />
                 <span>
                   {s.startDate?.slice(0, 10)} → {s.endDate?.slice(0, 10)}
                 </span>
               </div>
             </div>
 
-            <div className="pt-4 mt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-hud font-bold uppercase tracking-wider text-[#7d8099] group-hover:text-[#1fe0ff] transition-colors">
+            <div className="pt-4 mt-4 border-t border-neutral-200 flex items-center justify-between text-xs font-hud font-bold uppercase tracking-wider text-neutral-500 group-hover:text-sky-600 transition-colors">
               <span>View Standings & Matches</span>
-              <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform text-[#1fe0ff]" />
+              <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform text-sky-600" />
             </div>
           </div>
         ))}

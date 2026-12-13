@@ -22,14 +22,14 @@ function RecordCard({ label, value, player, icon: Icon }) {
   if (!value && value !== 0) return null;
   return (
     <div className="md-card p-3.5 flex items-start gap-3">
-      <div className="p-2 rounded-lg bg-[#1fe0ff]/10 text-[#1fe0ff] flex-none">
+      <div className="p-2 rounded-lg bg-sky-50 text-sky-600 flex-none">
         <Icon className="w-4 h-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <span className="text-[10px] uppercase font-mono font-semibold text-[#7d8099] tracking-wider block">
+        <span className="text-[10px] uppercase font-mono font-semibold text-neutral-500 tracking-wider block">
           {label}
         </span>
-        <span className="text-base font-bold font-mono text-[#1fe0ff] block mt-0.5">
+        <span className="text-base font-bold font-mono text-sky-600 block mt-0.5">
           {value}
         </span>
         {player?.name && (
@@ -38,12 +38,12 @@ function RecordCard({ label, value, player, icon: Icon }) {
               to={`/player/${encodeURIComponent(player.key)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-hud font-bold text-[#f5f6ff] hover:text-[#1fe0ff] hover:underline truncate block mt-0.5"
+              className="text-xs font-hud font-bold text-black hover:text-sky-600 hover:underline truncate block mt-0.5"
             >
               {player.name}
             </Link>
           ) : (
-            <span className="text-xs font-hud font-bold text-[#c4c6d8] truncate block mt-0.5">
+            <span className="text-xs font-hud font-bold text-neutral-800 truncate block mt-0.5">
               {player.name}
             </span>
           )
@@ -63,6 +63,10 @@ export default function Teams() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedRecordFormat, setSelectedRecordFormat] = useState('all');
+
+  useEffect(() => {
+    document.title = detail?.name ? `Cricdate | ${detail.name}` : 'Cricdate | Teams';
+  }, [detail]);
 
   // Fetch teams list
   useEffect(() => {
@@ -163,18 +167,18 @@ export default function Teams() {
       <div className="md:col-span-4 space-y-3">
         {/* Search Input */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-[#7d8099]" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-neutral-500" />
           <input
             type="search"
             placeholder="Search teams or code..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-9 pl-9 pr-8 text-xs bg-white/[0.03] text-[#f5f6ff] placeholder-[#7d8099] border border-white/[0.08] rounded-lg focus:outline-none focus:border-[#1fe0ff] font-hud"
+            className="w-full h-9 pl-9 pr-8 text-xs bg-neutral-50 text-black placeholder-neutral-400 border border-neutral-200 rounded-lg focus:outline-none focus:border-black font-hud"
           />
           {search && (
             <button
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-2.5 text-[#7d8099] hover:text-[#f5f6ff]"
+              className="absolute right-2.5 top-2.5 text-neutral-500 hover:text-black"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -191,8 +195,8 @@ export default function Teams() {
                 onClick={() => setActiveCategory(cat)}
                 className={`px-3 py-1 rounded-md whitespace-nowrap transition-colors font-hud font-bold uppercase tracking-wider ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#ff2b4a] to-[#a3001c] text-white shadow-xs'
-                    : 'bg-white/[0.03] border border-white/[0.06] text-[#7d8099] hover:text-[#f5f6ff] hover:bg-white/[0.06]'
+                    ? 'bg-black text-white shadow-xs'
+                    : 'bg-neutral-50 border border-neutral-200 text-neutral-500 hover:text-black hover:bg-neutral-50'
                 }`}
               >
                 {cat}
@@ -202,7 +206,7 @@ export default function Teams() {
         </div>
 
         {/* Teams List */}
-        <div className="max-h-[75vh] overflow-y-auto space-y-1 pr-1 border border-white/[0.08] rounded-xl p-1.5 bg-[#0d0e17]/80 backdrop-blur-md">
+        <div className="max-h-[75vh] overflow-y-auto space-y-1 pr-1 border border-neutral-200 rounded-xl p-1.5 bg-white backdrop-blur-md">
           {filteredTeams.length > 0 ? (
             filteredTeams.map((t) => {
               const isSelected = selectedKey === t.key;
@@ -212,8 +216,8 @@ export default function Teams() {
                   onClick={() => setSelectedKey(t.key)}
                   className={`w-full flex items-center justify-between p-2.5 rounded-lg text-xs transition-colors text-left font-hud ${
                     isSelected
-                      ? 'bg-[#ff2b4a]/15 text-[#f5f6ff] font-bold border-l-2 border-[#ff2b4a] shadow-[0_0_12px_rgba(255,43,74,0.3)]'
-                      : 'hover:bg-white/[0.04] text-[#c4c6d8]'
+                      ? 'bg-neutral-100 dark:bg-zinc-800 text-black dark:text-white font-bold border-l-2 border-red-600'
+                      : 'hover:bg-neutral-50 text-neutral-800'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -224,7 +228,7 @@ export default function Teams() {
                     className={`font-mono text-[10px] px-1.5 py-0.5 rounded flex-none ${
                       isSelected
                         ? 'bg-[#ff2b4a]/30 text-white font-bold'
-                        : 'bg-white/[0.06] text-[#7d8099]'
+                        : 'bg-neutral-50 text-neutral-500'
                     }`}
                   >
                     {t.shortName}
@@ -233,7 +237,7 @@ export default function Teams() {
               );
             })
           ) : (
-            <div className="p-6 text-center text-xs font-mono text-[#7d8099]">
+            <div className="p-6 text-center text-xs font-mono text-neutral-500">
               No teams match your filter.
             </div>
           )}
@@ -244,21 +248,21 @@ export default function Teams() {
       <div className="md:col-span-8 p-5 sm:p-7 md-panel shadow-xs">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center space-y-3">
-            <div className="w-8 h-8 border-2 border-[#1fe0ff] border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-mono text-[#7d8099]">Loading team intelligence profile...</span>
+            <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin" />
+            <span className="text-xs font-mono text-neutral-500">Loading team intelligence profile...</span>
           </div>
         ) : detail ? (
           <div className="space-y-6">
             {/* Team Banner / Hero Header */}
-            <div className="border-b border-white/[0.08] pb-5">
+            <div className="border-b border-neutral-200 pb-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="p-1 rounded-full border border-white/[0.1] bg-white/[0.04]">
+                  <div className="p-1 rounded-full border border-neutral-200 bg-neutral-50">
                     <Flag src={detail.team.flag} name={detail.team.name} size="w-12 h-12 sm:w-14 sm:h-14" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <h1 className="font-display text-2xl sm:text-4xl tracking-wide text-[#f5f6ff]">
+                      <h1 className="font-display text-2xl sm:text-4xl tracking-wide text-black">
                         {detail.team.name}
                       </h1>
                       <span className="md-tag md-tag-cyan font-mono text-xs">
@@ -266,9 +270,9 @@ export default function Teams() {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#7d8099] font-mono">
+                    <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-neutral-500 font-mono">
                       {detail.bio?.board && (
-                        <span className="font-bold text-[#c4c6d8]">
+                        <span className="font-bold text-neutral-800">
                           {detail.bio.board}
                         </span>
                       )}
@@ -289,8 +293,8 @@ export default function Teams() {
 
               {/* Format Captains Chips */}
               {detail.captains && (detail.captains.odi || detail.captains.t20 || detail.captains.test) && (
-                <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-white/[0.06]">
-                  <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-[#7d8099]">
+                <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-neutral-200">
+                  <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-neutral-500">
                     Captains:
                   </span>
                   {detail.captains.odi && (
@@ -324,7 +328,7 @@ export default function Teams() {
                       rel="noopener noreferrer"
                       className="md-tag md-tag-mute text-xs font-hud font-bold flex items-center gap-1.5 text-white"
                     >
-                      <span className="font-mono text-[#ffc23d]">TEST</span>
+                      <span className="font-mono text-amber-600">TEST</span>
                       <span>·</span>
                       <span className="hover:underline">{detail.captains.test.name}</span>
                     </Link>
@@ -335,7 +339,7 @@ export default function Teams() {
               {/* ICC Rankings Badges */}
               {detail.rankings && detail.rankings.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 mt-2">
-                  <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-[#7d8099]">
+                  <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-neutral-500">
                     ICC Rank:
                   </span>
                   {detail.rankings.map((r, i) => (
@@ -352,7 +356,7 @@ export default function Teams() {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex items-center gap-2 border-b border-white/[0.08] overflow-x-auto scrollbar-none pt-1">
+            <div className="flex items-center gap-2 border-b border-neutral-200 overflow-x-auto scrollbar-none pt-1">
               {[
                 { id: 'overview', label: 'Overview', icon: Info },
                 { id: 'matches', label: 'Matches & Series', icon: Calendar },

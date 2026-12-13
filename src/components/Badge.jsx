@@ -57,7 +57,7 @@ export default function Badge({ status, text }) {
   if (status === 'live') {
     const isSpecialAction = /air|over|wicket|run|ball|four|six|no ball|wide/i.test(formatted);
     return (
-      <span className={`md-tag md-tag-red ${isSpecialAction ? 'animate-pulse' : ''} shadow-[0_0_14px_rgba(255,43,74,0.6)]`}>
+      <span className={`md-tag md-tag-red ${isSpecialAction ? 'animate-pulse' : ''}`}>
         <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
         <span className="font-bold tracking-wider uppercase">{formatted || 'LIVE'}</span>
       </span>
@@ -66,14 +66,14 @@ export default function Badge({ status, text }) {
 
   if (status === 'completed') {
     return (
-      <span className="md-tag bg-[#1fe0ff]/15 text-[#1fe0ff] border border-[#1fe0ff]/30 shadow-[0_0_10px_rgba(31,224,255,0.2)]">
+      <span className="md-tag bg-sky-50 text-sky-800 border border-sky-200">
         <span>{formatted || 'RESULT'}</span>
       </span>
     );
   }
 
   return (
-    <span className="md-tag md-tag-mute border border-white/10">
+    <span className="md-tag md-tag-mute border border-neutral-200">
       <span>{formatted || 'UPCOMING'}</span>
     </span>
   );

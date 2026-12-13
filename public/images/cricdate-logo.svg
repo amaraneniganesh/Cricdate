@@ -1,0 +1,42 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .cd-c { fill: #0F172A; stroke: #0F172A; }
+    .cd-knob { fill: #F8FAFC; }
+    @media (prefers-color-scheme: dark) {
+      .cd-c { fill: #FFFFFF; stroke: rgba(255,255,255,0.2); }
+      .cd-knob { fill: #FFFFFF; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="b" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FF4D4D" />
+      <stop offset="55%" stop-color="#DC2626" />
+      <stop offset="100%" stop-color="#7F1D1D" />
+    </radialGradient>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="w" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF7" />
+      <stop offset="100%" stop-color="#F1E6CE" />
+    </linearGradient>
+  </defs>
+  <path d="M8 46 L25 43 L23 48 Z" fill="url(#g)" />
+  <path d="M4 58 L23 55 L22 61 Z" fill="url(#g)" />
+  <path d="M9 71 L25 68 L26 73 Z" fill="url(#g)" />
+  <path class="cd-c" d="M78 33.5 C69 24.5 55 21.5 42 26.5 C26.5 32.5 18 48.5 20.5 65.5 C23 82.5 37.5 94.5 55 94.5 C64 94.5 72.5 91 79 84.5 L68.5 73.5 C64.5 77.5 59.5 79.5 54 79.5 C43.5 79.5 35.5 71.5 35.5 60 C35.5 48.5 43.5 40.5 54 40.5 C59.5 40.5 64.5 42.5 68.5 46.5 Z" stroke-width="1.5" stroke-linejoin="round" />
+  <circle cx="54" cy="60" r="14.5" fill="url(#b)" stroke="#7F1D1D" stroke-width="1" />
+  <path d="M44 50.5 C50 56, 58 64, 64 69.5" stroke="#FFFFFF" stroke-width="1.3" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.92" />
+  <path d="M42.5 53 C48.5 58.5, 56.5 66.5, 62.5 72" stroke="#FFFFFF" stroke-width="1.1" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.75" />
+  <g transform="translate(81 60) rotate(32) translate(-81 -60)">
+    <rect x="77.5" y="16" width="7" height="22" rx="2.5" fill="#0284C7" stroke="#0F172A" stroke-width="1.5" />
+    <line x1="78" y1="21" x2="84" y2="21" stroke="#E0F2FE" stroke-width="1.3" />
+    <line x1="78" y1="26" x2="84" y2="26" stroke="#E0F2FE" stroke-width="1.3" />
+    <line x1="78" y1="31" x2="84" y2="31" stroke="#E0F2FE" stroke-width="1.3" />
+    <rect class="cd-knob" x="76.5" y="13" width="9" height="4.5" rx="2" stroke="#0F172A" stroke-width="1.4" />
+    <path d="M73 38 L89 38 L90.5 84 C90.5 87 88 89 81 89 C74 89 71.5 87 71.5 84 Z" fill="url(#w)" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round" />
+    <line x1="81" y1="41" x2="81" y2="83" stroke="#D6C6A5" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+  <path d="M20 107 C45 96 74 90 106 89 C82 95 52 101 20 107 Z" fill="url(#g)" />
+</svg>

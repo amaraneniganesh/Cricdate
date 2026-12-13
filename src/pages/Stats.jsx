@@ -30,6 +30,10 @@ export default function Stats() {
   const [season, setSeason] = useState('-1');
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    document.title = 'Cricdate | Stats';
+  }, []);
+
   // Meta dropdowns
   const [tournaments, setTournaments] = useState([
     { id: 's5', tournament: 0, series: 5, name: 'IPL', format: 2, group: 'main' },
@@ -165,11 +169,11 @@ export default function Stats() {
   return (
     <div className="space-y-6 md-rise">
       {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-neutral-200">
         <div>
-          <span className="md-label">STATISTICAL RADAR // TOURNAMENT ARCHIVES</span>
-          <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-[#f5f6ff] flex items-center gap-2.5">
-            <BarChart3 className="w-6 h-6 text-[#1fe0ff]" />
+          <span className="md-label">TOURNAMENT ARCHIVES</span>
+          <h1 className="font-display text-3xl sm:text-4xl tracking-wide text-black flex items-center gap-2.5">
+            <BarChart3 className="w-6 h-6 text-sky-600" />
             <span>CRICKET STATS & RECORDS</span>
           </h1>
         </div>
@@ -204,15 +208,15 @@ export default function Stats() {
         <select
           value={tid}
           onChange={handleTournamentChange}
-          className="h-9 px-3 text-xs bg-[#0d0e17] text-[#f5f6ff] border border-white/[0.1] rounded-lg focus:outline-none focus:border-[#1fe0ff] font-hud font-bold uppercase tracking-wider"
+          className="h-9 px-3 text-xs bg-white text-black border border-neutral-200 rounded-lg focus:outline-none focus:border-black font-hud font-bold uppercase tracking-wider"
         >
-          <optgroup label="Main Tournaments" className="bg-[#0d0e17]">
+          <optgroup label="Main Tournaments" className="bg-white">
             {tournaments.filter(t => t.group !== 'more').map(t => (
               <option key={t.id} value={t.id}>{t.name}</option>
             ))}
           </optgroup>
           {tournaments.some(t => t.group === 'more') && (
-            <optgroup label="More Tournaments" className="bg-[#0d0e17]">
+            <optgroup label="More Tournaments" className="bg-white">
               {tournaments.filter(t => t.group === 'more').map(t => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
@@ -224,7 +228,7 @@ export default function Stats() {
           value={season}
           disabled={seasons.length === 0}
           onChange={handleSeasonChange}
-          className="h-9 px-3 text-xs bg-[#0d0e17] text-[#f5f6ff] border border-white/[0.1] rounded-lg disabled:opacity-40 focus:outline-none focus:border-[#1fe0ff] font-hud font-bold uppercase tracking-wider"
+          className="h-9 px-3 text-xs bg-white text-black border border-neutral-200 rounded-lg disabled:opacity-40 focus:outline-none focus:border-black font-hud font-bold uppercase tracking-wider"
         >
           <option value="-1">All seasons</option>
           {seasons.map(s => (
@@ -238,12 +242,12 @@ export default function Stats() {
       {/* Stats Table */}
       <div className="md-panel overflow-x-auto">
         {loading && !data ? (
-          <div className="p-12 text-center text-xs font-mono text-[#7d8099]">Analyzing statistical database…</div>
+          <div className="p-12 text-center text-xs font-mono text-neutral-500">Analyzing statistical database…</div>
         ) : rows.length === 0 ? (
-          <div className="p-12 text-center text-xs font-mono text-[#7d8099]">No stats found for this selection.</div>
+          <div className="p-12 text-center text-xs font-mono text-neutral-500">No stats found for this selection.</div>
         ) : (
           <table className="w-full text-left text-xs font-hud">
-            <thead className="bg-white/[0.04] text-[#7d8099] font-mono text-[11px] uppercase tracking-wider border-b border-white/[0.08] select-none">
+            <thead className="bg-neutral-50 text-neutral-500 font-mono text-[11px] uppercase tracking-wider border-b border-neutral-200 select-none">
               <tr>
                 <th className="p-3 w-12 text-right cursor-pointer" onClick={() => handleSort('rank')}>
                   # {sortKey === 'rank' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
@@ -261,21 +265,21 @@ export default function Stats() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-neutral-200">
               {rows.map(r => (
-                <tr key={r.rank} className="hover:bg-white/[0.02] transition-colors">
-                  <td className="p-3 text-right font-mono text-[#7d8099] font-bold">{r.rank}</td>
+                <tr key={r.rank} className="hover:bg-neutral-50 transition-colors">
+                  <td className="p-3 text-right font-mono text-neutral-500 font-bold">{r.rank}</td>
                   <td className="p-3">
                     <div className="flex items-center gap-2.5">
                       <PlayerJersey player={r.player} team={r.team} />
-                      <span className="font-bold text-sm text-[#f5f6ff]">{r.player?.name}</span>
+                      <span className="font-bold text-sm text-black">{r.player?.name}</span>
                     </div>
                   </td>
                   <td className="p-3">
                     {r.team ? (
                       <div className="flex items-center gap-2">
                         <Flag src={r.team.flag} name={r.team.name} size="w-4 h-4" />
-                        <span className="font-mono text-xs text-[#c4c6d8]">{r.team.shortName || r.team.name}</span>
+                        <span className="font-mono text-xs text-neutral-800">{r.team.shortName || r.team.name}</span>
                       </div>
                     ) : '–'}
                   </td>
@@ -283,7 +287,7 @@ export default function Stats() {
                     <td
                       key={k}
                       className={`p-3 text-right font-mono text-xs ${
-                        k === boldKey ? 'font-bold text-sm text-[#1fe0ff]' : 'text-[#c4c6d8]'
+                        k === boldKey ? 'font-bold text-sm text-sky-600' : 'text-neutral-800'
                       }`}
                     >
                       {r[k] ?? '–'}
@@ -298,7 +302,7 @@ export default function Stats() {
 
       {/* Pager */}
       <div className="flex justify-between items-center text-xs font-hud">
-        <span className="text-[#7d8099] font-mono">Page {page} · Click column headers to sort this page</span>
+        <span className="text-neutral-500 font-mono">Page {page} · Click column headers to sort this page</span>
         <div className="flex items-center gap-2">
           <button
             disabled={page <= 1}
