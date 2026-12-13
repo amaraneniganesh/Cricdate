@@ -417,22 +417,9 @@ export default function Matches() {
       {/* ================= 1. HEADER & CONTROLS ================= */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="font-display text-4xl sm:text-5xl tracking-wide text-black flex items-center gap-3">
-              <span>MATCHES</span>
-            </h1>
-
-            {/* Live Count Badge */}
-            {counts.live > 0 && (
-              <div className="md-tag md-tag-red">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                <span>{counts.live} LIVE</span>
-              </div>
-            )}
-          </div>
-          <p className="text-xs font-mono text-neutral-600 mt-1">
-            Real-time cricket scores, live ball feeds, commentary & tournament schedules
-          </p>
+          <h1 className="font-display text-4xl sm:text-5xl tracking-wide text-black flex items-center gap-3">
+            <span>MATCHES</span>
+          </h1>
         </div>
 
         {/* Action Controls: Refresh, View Switcher & Series Grouping */}
@@ -507,34 +494,34 @@ export default function Matches() {
       {spotlightMatch && (
         <div
           onClick={() => navigate(`/matches/${encodeURIComponent(spotlightMatch.key)}`)}
-          className="md-panel p-6 md:p-8 cursor-pointer group hover:border-black transition-all duration-200"
+          className="md-panel p-4 sm:p-6 md:p-8 cursor-pointer group hover:border-black transition-all duration-200"
         >
           {/* Top Row: Format, Series, Venue & Status Badge */}
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs mb-6 relative z-10 border-b border-neutral-200 pb-3">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-4 md:mb-6 relative z-10 border-b border-neutral-200 pb-3">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               {isIndiaMatch(spotlightMatch) ? (
-                <span className="md-tag md-tag-red flex items-center gap-1 font-mono">
+                <span className="md-tag md-tag-red flex items-center gap-1 font-mono whitespace-nowrap flex-none">
                   <Flame className="w-3 h-3 text-white" />
                   <span>INDIA SPOTLIGHT</span>
                 </span>
               ) : (
-                <span className="md-tag md-tag-gold font-mono">
+                <span className="md-tag md-tag-gold font-mono whitespace-nowrap flex-none">
                   FEATURED MATCH
                 </span>
               )}
 
-              <span className="md-tag md-tag-cyan font-mono">
+              <span className="md-tag md-tag-cyan font-mono whitespace-nowrap flex-none">
                 {spotlightMatch.format || 'CRICKET'}
               </span>
-              <span className="text-neutral-400">·</span>
-              <span className="font-bold text-black tracking-wide truncate max-w-[260px] md:max-w-md">
+              <span className="text-neutral-400 hidden sm:inline">·</span>
+              <span className="font-bold text-black tracking-wide truncate hidden sm:inline">
                 {spotlightMatch.seriesName}
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 flex-none">
               {spotlightMatch.venue && (
-                <div className="hidden sm:flex items-center gap-1 text-neutral-600 text-xs font-mono">
+                <div className="hidden lg:flex items-center gap-1 text-neutral-600 text-xs font-mono">
                   <MapPin className="w-3.5 h-3.5 text-sky-600" />
                   <span className="truncate max-w-[220px]">{spotlightMatch.venue}</span>
                 </div>
@@ -542,26 +529,63 @@ export default function Matches() {
 
               {/* Status Badge */}
               {spotlightMatch.status === 'live' ? (
-                <div className="md-tag md-tag-red">
+                <div className="md-tag md-tag-red whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                   <span>{spotlightMatch.statusText || 'LIVE NOW'}</span>
                 </div>
               ) : spotlightMatch.status === 'completed' ? (
-                <div className="md-tag md-tag-cyan">
+                <div className="md-tag md-tag-cyan whitespace-nowrap">
                   <Trophy className="w-3 h-3 text-sky-700" />
                   <span>{spotlightMatch.statusText || 'Finished'}</span>
                 </div>
               ) : (
-                <div className="md-tag md-tag-mute font-mono">
+                <div className="md-tag md-tag-mute font-mono whitespace-nowrap">
                   <Clock className="w-3 h-3 text-amber-600" />
                   <span>{formatMatchTime(spotlightMatch.startTime) || 'Upcoming'}</span>
                 </div>
               )}
             </div>
+
+            {spotlightMatch.seriesName && (
+              <div className="w-full text-xs font-bold text-neutral-600 truncate sm:hidden">
+                {spotlightMatch.seriesName}
+              </div>
+            )}
           </div>
 
-          {/* Center Showcase: Teams & Scores */}
-          <div className="grid grid-cols-1 md:grid-cols-11 items-center gap-6 relative z-10 py-2">
+          {/* Mobile Showcase: Clean 2-Row Aligned Scorecard */}
+          <div className="md:hidden space-y-3 py-1 relative z-10">
+            {[
+              { name: spotlightMatch.team1, flag: spotlightMatch.team1Flag, scoreObj: splitScoreAndOvers(spotlightMatch.score1) },
+              { name: spotlightMatch.team2, flag: spotlightMatch.team2Flag, scoreObj: splitScoreAndOvers(spotlightMatch.score2) },
+            ].map((team, idx) => (
+              <div key={idx} className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Flag src={team.flag} name={team.name} size="w-10 h-10" />
+                  <h3 className="font-display text-2xl text-black tracking-wide truncate">
+                    {team.name}
+                  </h3>
+                </div>
+                <div className="text-right font-mono flex-none">
+                  {team.scoreObj.score !== 'Yet to bat' ? (
+                    <div className="flex items-baseline justify-end gap-1.5">
+                      <span className="text-xl font-bold text-black">{team.scoreObj.score}</span>
+                      {team.scoreObj.overs && (
+                        <span className="text-xs text-neutral-500">({team.scoreObj.overs} ov)</span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-xs text-neutral-500">
+                      {spotlightMatch.status === 'upcoming' ? 'Upcoming' : 'Yet to bat'}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Showcase: Teams & Scores */}
+          <div className="hidden md:grid md:grid-cols-11 items-center gap-6 relative z-10 py-2">
             {/* Team 1 */}
             <div className="md:col-span-5 flex items-center gap-4">
               <Flag src={spotlightMatch.team1Flag} name={spotlightMatch.team1} size="w-14 h-14 md:w-16 md:h-16" />
@@ -589,13 +613,13 @@ export default function Matches() {
             </div>
 
             {/* VS Middle Pillar */}
-            <div className="md:col-span-1 text-center font-display text-2xl text-neutral-400 hidden md:block">
+            <div className="md:col-span-1 text-center font-display text-2xl text-neutral-400">
               VS
             </div>
 
             {/* Team 2 */}
-            <div className="md:col-span-5 flex items-center justify-between md:justify-end gap-4 text-right">
-              <div className="order-2 md:order-1">
+            <div className="md:col-span-5 flex items-center justify-end gap-4 text-right">
+              <div>
                 <h3 className="font-display text-2xl sm:text-4xl text-black tracking-wide group-hover:text-sky-700 transition-colors">
                   {spotlightMatch.team2}
                 </h3>
@@ -616,7 +640,7 @@ export default function Matches() {
                   )}
                 </div>
               </div>
-              <div className="order-1 md:order-2">
+              <div>
                 <Flag src={spotlightMatch.team2Flag} name={spotlightMatch.team2} size="w-14 h-14 md:w-16 md:h-16" />
               </div>
             </div>

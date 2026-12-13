@@ -558,7 +558,6 @@ export default function MatchDetail() {
                 <Flag src={detail.team1?.flag} name={detail.team1?.name} size="w-12 h-12 sm:w-14 sm:h-14 md:w-20 md:h-20" />
               </div>
               <div className="min-w-0 w-full">
-                <div className="md-mono text-[9px] sm:text-[10px] tracking-[0.25em] md-text-red uppercase mb-0.5">Side A</div>
                 <h2 className="md-display text-xl sm:text-3xl md:text-4xl leading-tight truncate md-text-strong">
                   {detail.team1?.name}
                 </h2>
@@ -593,9 +592,6 @@ export default function MatchDetail() {
                     key={liveBall}
                   >
                     <span>{liveBall}</span>
-                  </div>
-                  <div className="md-center-ball-caption">
-                    {getBallCaption(liveBall)}
                   </div>
                 </div>
               ) : (
@@ -632,7 +628,6 @@ export default function MatchDetail() {
             {/* Team 2 */}
             <div className="col-span-1 md:col-span-4 flex flex-col sm:flex-row items-center sm:justify-end text-center sm:text-right gap-2.5 sm:gap-4 min-w-0">
               <div className="order-2 sm:order-1 min-w-0 w-full">
-                <div className="md-mono text-[9px] sm:text-[10px] tracking-[0.25em] md-text-cyan uppercase mb-0.5">Side B</div>
                 <h2 className="md-display text-xl sm:text-3xl md:text-4xl leading-tight truncate md-text-strong">
                   {detail.team2?.name}
                 </h2>
@@ -771,6 +766,27 @@ export default function MatchDetail() {
               .slice(0, 8)
           : allBallFeeds.filter((f) => f.kind !== 'over_summary').slice(0, 6);
 
+        // Map batter key/name -> { fours, sixes } from inningsCards
+        const batterBoundaryMap = new Map();
+        if (Array.isArray(detail.inningsCards)) {
+          detail.inningsCards.forEach((inn) => {
+            (inn.batting || []).forEach((row) => {
+              const info = { fours: row.fours ?? 0, sixes: row.sixes ?? 0 };
+              if (row.player?.key) batterBoundaryMap.set(String(row.player.key), info);
+              if (row.player?.name) batterBoundaryMap.set(String(row.player.name).toLowerCase(), info);
+            });
+          });
+        }
+        const getBatterBoundaries = (b) => {
+          const fromCard =
+            batterBoundaryMap.get(String(b.id || '')) ||
+            batterBoundaryMap.get(String(b.name || '').toLowerCase());
+          return {
+            fours: b.fours ?? fromCard?.fours ?? 0,
+            sixes: b.sixes ?? fromCard?.sixes ?? 0,
+          };
+        };
+
         return (
         <div key="live" className="space-y-7 md-rise">
           {/* MOBILE-ONLY UNIFIED LIVE SCOREBOARD (Batters + Striker + Bowler + Current Over + Ball-by-Ball) */}
@@ -795,13 +811,16 @@ export default function MatchDetail() {
               {detail.activeBatters?.length > 0 && (
                 <div className="space-y-1.5">
                   <div className="grid grid-cols-12 text-[10px] font-mono uppercase md-dim px-2">
-                    <span className="col-span-6">Batter</span>
+                    <span className="col-span-5">Batter</span>
                     <span className="col-span-3 text-right">R (B)</span>
-                    <span className="col-span-3 text-right">SR</span>
+                    <span className="col-span-1 text-right">4s</span>
+                    <span className="col-span-1 text-right">6s</span>
+                    <span className="col-span-2 text-right">SR</span>
                   </div>
                   {detail.activeBatters.map((b) => {
                     const ballsNum = parseInt(b.balls, 10);
                     const sr = ballsNum > 0 ? ((parseInt(b.runs, 10) / ballsNum) * 100).toFixed(1) : '–';
+                    const { fours, sixes } = getBatterBoundaries(b);
                     return (
                       <div
                         key={b.id}
@@ -811,7 +830,7 @@ export default function MatchDetail() {
                             : 'bg-neutral-50 dark:bg-zinc-900/60 border border-neutral-200 dark:border-zinc-800'
                         }`}
                       >
-                        <div className="col-span-6 flex items-center gap-1.5 min-w-0">
+                        <div className="col-span-5 flex items-center gap-1.5 min-w-0 pr-1">
                           {b.onStrike && (
                             <Zap className="w-3.5 h-3.5 flex-none text-amber-600 dark:text-amber-400 fill-amber-500" />
                           )}
@@ -831,7 +850,13 @@ export default function MatchDetail() {
                           {b.runs}
                           <span className="text-[10px] font-normal md-dim ml-0.5">({b.balls})</span>
                         </div>
-                        <div className="col-span-3 text-right font-mono text-[11px] md-text-cyan">
+                        <div className="col-span-1 text-right font-mono font-semibold md-text-cyan">
+                          {fours}
+                        </div>
+                        <div className="col-span-1 text-right font-mono font-semibold md-text-gold">
+                          {sixes}
+                        </div>
+                        <div className="col-span-2 text-right font-mono text-[11px] md-dim">
                           {sr}
                         </div>
                       </div>
@@ -935,7 +960,9 @@ export default function MatchDetail() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {detail.activeBatters?.map((b) => (
+                {detail.activeBatters?.map((b) => {
+                  const { fours, sixes } = getBatterBoundaries(b);
+                  return (
                   <div
                     key={b.id}
                     className={`md-hero-card ${b.onStrike ? 'md-hero-card-strike' : ''}`}
@@ -972,14 +999,19 @@ export default function MatchDetail() {
                         {b.runs}
                         <span className="md-mono text-xs md-dim ml-1">({b.balls})</span>
                       </div>
-                      {parseInt(b.balls, 10) > 0 && (
-                        <div className="md-mono text-[10px] md-text-cyan mt-1">
-                          SR {((parseInt(b.runs, 10) / parseInt(b.balls, 10)) * 100).toFixed(1)}
-                        </div>
-                      )}
+                      <div className="md-mono text-[10px] mt-1 flex items-center justify-end gap-2">
+                        <span className="md-text-cyan">4s: {fours}</span>
+                        <span className="md-text-gold">6s: {sixes}</span>
+                        {parseInt(b.balls, 10) > 0 && (
+                          <span className="md-dim">
+                            SR {((parseInt(b.runs, 10) / parseInt(b.balls, 10)) * 100).toFixed(1)}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
 
                 {detail.currentBowler && (
                   <div className="sm:col-span-2 lg:col-span-1 md-hero-card md-hero-card-bowler">
