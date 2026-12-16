@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { Moon, RefreshCw, Sun } from 'lucide-react';
 import { BrandBanner } from './BrandLogo';
+import MatchSearchBar from './MatchSearchBar';
 import { useTheme } from '../context/ThemeContext';
 
 export default function Header() {
@@ -26,11 +27,16 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-neutral-200 dark:border-zinc-800 transition-colors">
       <div className="max-w-6xl mx-auto px-4">
-        {/* Top Brand, Theme Toggle & Sync Row */}
-        <div className="flex items-center justify-between h-14">
-          <Link to="/" className="flex items-center gap-2.5 group cursor-pointer select-none">
+        {/* Top Brand, Search, Theme Toggle & Sync Row */}
+        <div className="flex items-center justify-between gap-3 h-14">
+          <Link to="/" className="flex items-center gap-2.5 group cursor-pointer select-none flex-none">
             <BrandBanner theme={theme} />
           </Link>
+
+          {/* Desktop Global Match Search Bar */}
+          <div className="hidden md:block flex-1 max-w-sm mx-2">
+            <MatchSearchBar />
+          </div>
 
           {/* Right Theme Toggle & Sync */}
           <div className="flex items-center gap-2 sm:gap-2.5">
@@ -57,6 +63,11 @@ export default function Header() {
               <span className="hidden sm:inline text-[11px] tracking-wider uppercase">SYNC</span>
             </button>
           </div>
+        </div>
+
+        {/* Mobile Global Match Search Bar */}
+        <div className="md:hidden pb-2">
+          <MatchSearchBar />
         </div>
 
         {/* Navigation Strip */}
