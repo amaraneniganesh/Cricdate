@@ -299,11 +299,11 @@ export default function MatchDetail() {
       try {
         const prodRes = await fetch(
           apiUrl(`/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`),
-          { signal: AbortSignal.timeout(8000) }
+          { signal: AbortSignal.timeout(20000) }
         );
         if (prodRes.ok) {
           const json = await prodRes.json();
-          if (json && !json.error && json.team1) {
+          if (json && !json.error && (json.team1 || json.inningsCards?.length)) {
             data = json;
           }
         }
@@ -314,11 +314,11 @@ export default function MatchDetail() {
         try {
           const fallbackRes = await fetch(
             `/api/fixtures/detail?key=${encodeURIComponent(matchKey)}`,
-            { signal: AbortSignal.timeout(8000) }
+            { signal: AbortSignal.timeout(20000) }
           );
           if (fallbackRes.ok) {
             const json = await fallbackRes.json();
-            if (json && !json.error && json.team1) {
+            if (json && !json.error && (json.team1 || json.inningsCards?.length)) {
               data = json;
             }
           }
@@ -326,15 +326,18 @@ export default function MatchDetail() {
       }
 
       const sanitized = sanitizeDetail(data);
-      setDetail(sanitized);
-
-      // Default to scorecard if match is completed and has no live active batters
-      if (
-        sanitized &&
-        sanitized.status === 'completed' &&
-        (!sanitized.activeBatters || sanitized.activeBatters.length === 0)
-      ) {
-        setActiveTab((prev) => (prev === 'live' ? 'scorecard' : prev));
+      if (sanitized) {
+        setDetail(sanitized);
+        // Default to scorecard if match is completed (or has innings) with no live batters, or info if upcoming
+        if (
+          sanitized.status !== 'live' &&
+          (!sanitized.activeBatters || sanitized.activeBatters.length === 0)
+        ) {
+          const fallbackTab = sanitized.inningsCards?.length > 0 ? 'scorecard' : 'info';
+          setActiveTab((prev) => (prev === 'live' ? fallbackTab : prev));
+        }
+      } else if (!silent) {
+        setDetail((prev) => prev || null);
       }
     } catch (err) {
       console.error('Failed to load detail:', err);
@@ -479,11 +482,18 @@ export default function MatchDetail() {
         <style>{MD_STYLES}</style>
         <div className="md-display text-6xl md-glitch" data-text="SIGNAL LOST">SIGNAL LOST</div>
         <p className="md-dim text-sm">Match details could not be loaded.</p>
-        <button onClick={() => navigate('/')} className="md-btn md-btn-red">
-          <span className="inline-flex items-center gap-2">
-            <ArrowLeft className="w-4 h-4" /> Back to matches
-          </span>
-        </button>
+        <div className="flex items-center justify-center gap-3">
+          <button onClick={() => loadDetail(false)} className="md-btn md-btn-ghost">
+            <span className="inline-flex items-center gap-2">
+              <RefreshCw className="w-4 h-4" /> Retry
+            </span>
+          </button>
+          <button onClick={() => navigate('/')} className="md-btn md-btn-red">
+            <span className="inline-flex items-center gap-2">
+              <ArrowLeft className="w-4 h-4" /> Back to matches
+            </span>
+          </button>
+        </div>
       </div>
     );
   }

@@ -52,31 +52,58 @@ function BatIcon({ className = 'w-4 h-4 flex-none' }) {
   );
 }
 
-// Helper: Check if a single team name/short represents India (Men, Women, India A, U19)
-function isIndiaTeam(name, shortName) {
+// Helper: Check if a single team name/short represents India Men's Senior team ONLY
+function isIndiaMenTeam(name, shortName) {
   const n = String(name || '').trim().toLowerCase();
   const s = String(shortName || '').trim().toLowerCase();
   if (!n && !s) return false;
-  // Explicitly reject Indonesia / Indonesian / West Indies
-  if (n.includes('indonesia') || n.includes('west indies') || s === 'idn' || s === 'ina' || s === 'wi') {
+  // Explicitly reject non-India teams and non-senior/women/youth India teams
+  if (
+    n.includes('indonesia') ||
+    n.includes('west indies') ||
+    n.includes('women') ||
+    n.includes('under-19') ||
+    n.includes('u19') ||
+    n.includes('u-19') ||
+    n.includes('india a') ||
+    n.includes('emerging') ||
+    n.includes('legends') ||
+    n.includes('masters') ||
+    s === 'idn' ||
+    s === 'ina' ||
+    s === 'wi' ||
+    s.includes('-w') ||
+    s.includes('-a') ||
+    s.includes('u19') ||
+    s.endsWith('w') && s !== 'ind'
+  ) {
     return false;
   }
   const hasIndiaWord = /\bindia\b/i.test(n);
-  const hasIndShort = /^ind(-[a-z0-9]+)?$/i.test(s) || /^india(\s|-|$)/i.test(n);
+  const hasIndShort = s === 'ind' || /^india$/i.test(n);
   return hasIndiaWord || hasIndShort;
 }
 
-// Helper: Check if match involves India (Men, Women, India A, U19)
+// Helper: Check if match involves India Men's Senior team
 function isIndiaMatch(match) {
   if (!match) return false;
-  if (isIndiaTeam(match.team1, match.team1Short) || isIndiaTeam(match.team2, match.team2Short)) {
+  const names = `${match.team1 || ''} ${match.team2 || ''} ${match.team1Short || ''} ${match.team2Short || ''} ${match.seriesName || ''}`.toLowerCase();
+  if (
+    names.includes('women') ||
+    names.includes('u19') ||
+    names.includes('u-19') ||
+    names.includes('indonesia') ||
+    names.includes('india a') ||
+    names.includes('ind-a') ||
+    names.includes('ind-w')
+  ) {
+    return false;
+  }
+  if (isIndiaMenTeam(match.team1, match.team1Short) || isIndiaMenTeam(match.team2, match.team2Short)) {
     return true;
   }
-  // Fallback to known India team keys only when team names aren't explicitly non-India (e.g. Indonesia)
-  const names = `${match.team1 || ''} ${match.team2 || ''}`.toLowerCase();
-  if (names.includes('indonesia')) return false;
   const keys = [match.team1Key, match.team2Key].map((k) => String(k || '').trim().toUpperCase());
-  return keys.includes('O') || keys.includes('16') || keys.includes('M1');
+  return keys.includes('O');
 }
 
 // Helper: Format raw match time to human-readable string
@@ -192,6 +219,7 @@ export default function Matches() {
   const [selectedDate, setSelectedDate] = useState('all'); // 'all' | 'YYYY-MM-DD'
   const [formatFilter, setFormatFilter] = useState('all'); // 'all' | 'T20' | 'ODI' | 'TEST' | 'LEAGUE'
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [viewMode, setViewMode] = useState(() => localStorage.getItem('cricdate_view_mode') || 'grid'); // 'grid' | 'compact'
   const [groupBySeries, setGroupBySeries] = useState(true);
   const [collapsedSeries, setCollapsedSeries] = useState(new Set());
@@ -244,7 +272,7 @@ export default function Matches() {
       let data = null;
       try {
         const prodRes = await fetch(apiUrl('/api/fixtures/live'), {
-          signal: AbortSignal.timeout(6000),
+          signal: AbortSignal.timeout(15000),
         });
         if (prodRes.ok) {
           const json = await prodRes.json();
@@ -357,32 +385,15 @@ export default function Matches() {
   }, [fixtures, favorites]);
 
   // Spotlight / Featured Hero Match:
-  // "irrespective of match I want India matches to be in hero section, if no India match then other matches"
+  // Feature ONLY India Men's Senior team if present; otherwise fallback to live/other match
   const spotlightMatch = useMemo(() => {
-    const indiaMatches = fixtures.filter(isIndiaMatch);
-    if (indiaMatches.length > 0) {
-      // Prioritize Senior India Men/Women over 'A' / 'U19' teams
-      const isSeniorIndia = (m) => {
-        const isSeniorTeam = (name, shortName) => {
-          if (!isIndiaTeam(name, shortName)) return false;
-          const combined = `${name || ''} ${shortName || ''}`.toLowerCase();
-          return !/\b(a|u19|u-19|emerging)\b/i.test(combined) && !combined.includes('-a');
-        };
-        if (isSeniorTeam(m.team1, m.team1Short) || isSeniorTeam(m.team2, m.team2Short)) return true;
-        const keys = [m.team1Key, m.team2Key].map((k) => String(k || '').toUpperCase());
-        return keys.includes('O') || keys.includes('16');
-      };
-
-      const seniorMatches = indiaMatches.filter(isSeniorIndia);
-      const pool = seniorMatches.length > 0 ? seniorMatches : indiaMatches;
-
-      // Priority: Live India > Upcoming India > Completed India
-      const liveIndia = pool.find((m) => m.status === 'live');
-      const upcomingIndia = pool.find((m) => m.status === 'upcoming');
-      const completedIndia = pool.find((m) => m.status === 'completed');
-      return liveIndia || upcomingIndia || completedIndia || pool[0];
+    const indiaMenMatches = fixtures.filter(isIndiaMatch);
+    if (indiaMenMatches.length > 0) {
+      const liveIndia = indiaMenMatches.find((m) => m.status === 'live');
+      const upcomingIndia = indiaMenMatches.find((m) => m.status === 'upcoming');
+      const completedIndia = indiaMenMatches.find((m) => m.status === 'completed');
+      return liveIndia || upcomingIndia || completedIndia || indiaMenMatches[0];
     }
-    // If no India match exists in fixtures:
     const liveMatches = fixtures.filter((f) => f.status === 'live');
     if (liveMatches.length > 0) {
       return liveMatches[0];
@@ -390,9 +401,92 @@ export default function Matches() {
     return fixtures[0] || null;
   }, [fixtures]);
 
+  // Live & matching suggestions for the search bar dropdown
+  const searchSuggestions = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    const pool = q
+      ? fixtures.filter((m) => {
+          const hay = [m.team1, m.team2, m.team1Short, m.team2Short, m.seriesName, m.venue]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        })
+      : fixtures.filter((m) => m.status === 'live');
+
+    // Prioritize live matches first
+    return [...pool]
+      .sort((a, b) => {
+        if (a.status === 'live' && b.status !== 'live') return -1;
+        if (a.status !== 'live' && b.status === 'live') return 1;
+        return 0;
+      })
+      .slice(0, 8);
+  }, [fixtures, searchQuery]);
+
   // Live Matches list for the Crex-style Top Matches horizontal carousel
+  // Prioritized: India Men -> Other India -> Main International -> Domestic/Leagues
   const liveMatches = useMemo(() => {
-    return fixtures.filter((f) => f.status === 'live');
+    const INTL_TEAMS = [
+      'australia', 'england', 'new zealand', 'south africa', 'pakistan',
+      'sri lanka', 'bangladesh', 'west indies', 'afghanistan', 'ireland',
+      'zimbabwe', 'netherlands', 'scotland', 'nepal', 'uae', 'united arab emirates',
+      'usa', 'oman', 'namibia', 'papua new guinea', 'canada', 'uganda',
+    ];
+    const INTL_SHORTS = new Set([
+      'AUS', 'ENG', 'NZ', 'SA', 'PAK', 'SL', 'BAN', 'WI', 'AFG', 'IRE',
+      'ZIM', 'NED', 'SCO', 'NEP', 'UAE', 'USA', 'OMA', 'NAM', 'PNG', 'CAN', 'UGA',
+    ]);
+    const DOMESTIC_HINTS = [
+      'first class', 'ranji', 'trophy', 'shield', 'county', 'super smash',
+      'big bash', 'bbl', 'ipl', 'psl', 'bpl', 'cpl', 'sa20', 'ilt20',
+      'premier league', 't20 blast', 'one-day cup', 'challenger', 'syed mushtaq',
+      'vijay hazare', 'duleep', 'irani', 'plunket', 'ford trophy', 'quaid-e-azam',
+      'logan cup', '4-day', 'multi day', 'u19', 'under-19', 'emerging',
+    ];
+
+    const isMainInternational = (m) => {
+      const series = String(m.seriesName || '').toLowerCase();
+      const format = String(m.format || '').toLowerCase();
+      const t1 = String(m.team1 || '').toLowerCase();
+      const t2 = String(m.team2 || '').toLowerCase();
+      const s1 = String(m.team1Short || '').toUpperCase().replace(/-W$/, '');
+      const s2 = String(m.team2Short || '').toUpperCase().replace(/-W$/, '');
+
+      if (DOMESTIC_HINTS.some((h) => series.includes(h) || format.includes(h))) {
+        return false;
+      }
+
+      const bothIntlTeams =
+        (INTL_TEAMS.some((n) => t1.includes(n)) || INTL_SHORTS.has(s1)) &&
+        (INTL_TEAMS.some((n) => t2.includes(n)) || INTL_SHORTS.has(s2));
+
+      const hasIntlSeriesKeyword =
+        series.includes('tour of') ||
+        series.includes('world cup') ||
+        series.includes('asia cup') ||
+        series.includes('champions trophy') ||
+        series.includes('icc ') ||
+        series.includes('t20i') ||
+        series.includes('odi series') ||
+        series.includes('test series') ||
+        format === 'test' ||
+        format === 'odi' ||
+        format === 't20i';
+
+      return bothIntlTeams || hasIntlSeriesKeyword;
+    };
+
+    const getPriority = (m) => {
+      if (isIndiaMatch(m)) return 0; // India Men's Senior
+      const allText = `${m.team1 || ''} ${m.team2 || ''} ${m.team1Short || ''} ${m.team2Short || ''}`.toLowerCase();
+      if (/\bindia\b/.test(allText) || /\bind\b/.test(allText)) return 1; // Other India teams
+      if (isMainInternational(m)) return 2; // Main International matches
+      return 3; // Domestic / Leagues
+    };
+
+    return fixtures
+      .filter((f) => f.status === 'live')
+      .sort((a, b) => getPriority(a) - getPriority(b));
   }, [fixtures]);
 
   // Matches grouped by Tournament / Series
@@ -774,23 +868,74 @@ export default function Matches() {
             ))}
           </div>
 
-          {/* Quick Search Input */}
-          <div className="relative flex-1 sm:w-60">
+          {/* Quick Search Input with Live Match Suggestions */}
+          <div className="relative flex-1 sm:w-72">
             <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search teams, series..."
+              placeholder="Search live matches, teams..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setSearchOpen(true)}
+              onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchOpen(true);
+              }}
               className="w-full pl-8 pr-7 py-2 text-xs rounded-lg border border-neutral-200 bg-white text-black placeholder-neutral-400 focus:outline-none focus:border-black transition-colors"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
+            )}
+
+            {/* Suggestions Dropdown */}
+            {searchOpen && searchSuggestions.length > 0 && (
+              <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-xl border border-neutral-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl overflow-hidden max-h-80 overflow-y-auto">
+                <div className="px-3 py-1.5 bg-neutral-50 dark:bg-zinc-800/80 border-b border-neutral-200 dark:border-zinc-700 text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500">
+                  {searchQuery.trim() ? 'Matching Fixtures' : 'Live Matches Suggestions'}
+                </div>
+                <div className="divide-y divide-neutral-100 dark:divide-zinc-800">
+                  {searchSuggestions.map((m) => (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setSearchOpen(false);
+                        navigate(`/matches/${encodeURIComponent(m.key)}`);
+                      }}
+                      className="w-full px-3 py-2.5 text-left hover:bg-neutral-50 dark:hover:bg-zinc-800 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-black dark:text-white truncate">
+                          <span>{m.team1Short || m.team1}</span>
+                          <span className="text-neutral-400 font-normal">vs</span>
+                          <span>{m.team2Short || m.team2}</span>
+                        </div>
+                        <div className="text-[10px] text-neutral-500 truncate mt-0.5">
+                          {m.seriesName || m.format || 'Match'}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-none">
+                        {m.status === 'live' ? (
+                          <span className="md-tag md-tag-red text-[9px] px-1.5 py-0.5">
+                            LIVE
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-mono text-neutral-500 uppercase">
+                            {m.status || 'View'}
+                          </span>
+                        )}
+                        <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         </div>

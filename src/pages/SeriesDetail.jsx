@@ -154,8 +154,11 @@ export default function SeriesDetail() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
             {data.matches.map((m, mIdx) => (
               <div
-                key={mIdx}
-                className="md-card p-4 space-y-3"
+                key={m.matchId || mIdx}
+                onClick={() => m.matchId && navigate(`/matches/${encodeURIComponent(m.matchId)}`)}
+                className={`md-card p-4 space-y-3 ${
+                  m.matchId ? 'cursor-pointer hover:border-black transition-all group' : ''
+                }`}
               >
                 <div className="flex justify-between items-center text-[10px] text-neutral-500 font-mono tracking-wider uppercase">
                   <span>Match {m.matchNumber || ''} {m.format ? `// ${m.format}` : ''}</span>
@@ -164,24 +167,29 @@ export default function SeriesDetail() {
 
                 <div className="space-y-2 py-1">
                   <div className="flex justify-between items-center text-xs">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <Flag src={m.team1?.flag} name={m.team1?.name} size="w-4 h-4" />
-                      <span className="font-bold text-black truncate">{m.team1?.name}</span>
+                      <span className="font-bold text-black group-hover:text-sky-700 truncate">{m.team1?.name}</span>
                     </div>
-                    <span className="font-mono font-semibold text-black">{m.score1}</span>
+                    <span className="font-mono font-semibold text-black flex-none">{m.score1}</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <Flag src={m.team2?.flag} name={m.team2?.name} size="w-4 h-4" />
-                      <span className="font-bold text-black truncate">{m.team2?.name}</span>
+                      <span className="font-bold text-black group-hover:text-sky-700 truncate">{m.team2?.name}</span>
                     </div>
-                    <span className="font-mono font-semibold text-black">{m.score2}</span>
+                    <span className="font-mono font-semibold text-black flex-none">{m.score2}</span>
                   </div>
                 </div>
 
                 {m.result && (
-                  <div className="pt-2 border-t border-neutral-200 text-[11px] font-mono text-sky-600 truncate">
-                    {m.result}
+                  <div className="pt-2 border-t border-neutral-200 text-[11px] font-mono text-sky-600 flex items-center justify-between gap-2">
+                    <span className="truncate">{m.result}</span>
+                    {m.matchId && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-black flex-none">
+                        Details →
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
