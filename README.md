@@ -9,6 +9,10 @@
   Live at <a href="https://cricdate.pages.dev">https://cricdate.pages.dev</a>
 </p>
 
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=amaraneniganesh-cricdate&label=Repo%20Views&color=0284c7&style=flat-square" alt="Repo Views" />
+</p>
+
 ---
 
 ## Navigation & Feature Showcase
@@ -83,28 +87,3 @@ Build for production:
 ```bash
 npm run build
 ```
-
----
-
-## Deploy to Cloudflare Pages (`cricdate.pages.dev`)
-
-1. **Connect Repository**
-   - Open the [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** and select your repository.
-
-2. **Build Settings**
-   - **Project name:** `cricdate` (`https://cricdate.pages.dev`)
-   - **Production branch:** `main`
-   - **Framework preset:** `Vite`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-
-3. **Environment Variables**
-   - In **Settings** → **Environment variables** (for **Production** and **Preview**), add:
-     - **Variable name:** `VITE_API_BASE`
-     - **Value:** `https://your-api-domain.example.com` *(without a trailing slash)*
-
-4. **SPA Routing**
-   - Cloudflare Pages automatically serves `index.html` for client-side routes when no `404.html` file is present.
-
-5. **Deploy**
-   - Click **Save and Deploy**. Every push to `main` automatically rebuilds and publishes to `https://cricdate.pages.dev`.
