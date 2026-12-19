@@ -172,6 +172,8 @@ function computeMatchEquation(match) {
     res.includes('stumps') ||
     res.includes('lunch') ||
     res.includes('tea') ||
+    res.includes('opt to') ||
+    res.includes('elected to') ||
     res.includes('air') ||
     res.includes('over') ||
     res.includes('run') ||
@@ -1131,9 +1133,9 @@ function MatchCard({ match, isStarred, onToggleStar, onClick }) {
   const t2 = splitScoreAndOvers(match.score2);
 
   // Active batting detection for bat icon
-  const isChasing = t2.hasBatted && t2.overs !== '';
-  const isBatting1 = isLive && !isChasing && t1.hasBatted;
-  const isBatting2 = isLive && isChasing;
+  const isChasing = t1.hasBatted && t2.hasBatted;
+  const isBatting1 = isLive && (match.battingTeamKey ? match.battingTeamKey === match.team1Key : (t1.hasBatted && !t2.hasBatted));
+  const isBatting2 = isLive && (match.battingTeamKey ? match.battingTeamKey === match.team2Key : isChasing);
 
   const equation = computeMatchEquation(match);
 
@@ -1267,9 +1269,9 @@ function MatchCompactRow({ match, isStarred, onToggleStar, onClick }) {
   const t1 = splitScoreAndOvers(match.score1);
   const t2 = splitScoreAndOvers(match.score2);
 
-  const isChasing = t2.hasBatted && t2.overs !== '';
-  const isBatting1 = isLive && !isChasing && t1.hasBatted;
-  const isBatting2 = isLive && isChasing;
+  const isChasing = t1.hasBatted && t2.hasBatted;
+  const isBatting1 = isLive && (match.battingTeamKey ? match.battingTeamKey === match.team1Key : (t1.hasBatted && !t2.hasBatted));
+  const isBatting2 = isLive && (match.battingTeamKey ? match.battingTeamKey === match.team2Key : isChasing);
 
   return (
     <div

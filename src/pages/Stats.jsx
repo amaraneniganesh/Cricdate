@@ -13,6 +13,7 @@ const BAT_COLS = [
 
 const BOWL_COLS = [
   ['mat', 'Mat'], ['inns', 'Inns'], ['wickets', 'Wkts'],
+  ['maidens', 'Mdns'], ['fiveWickets', '5W'], ['tenWickets', '10W'],
   ['avg', 'Avg'], ['econ', 'Econ'], ['sr', 'SR']
 ];
 
@@ -77,6 +78,8 @@ export default function Stats() {
       tournament,
       series,
       season,
+      venue: '-1',
+      team: '-1',
       page
     });
     if (fetchMeta) q.set('meta', '1');
@@ -181,6 +184,35 @@ export default function Stats() {
         <span className="md-tag md-tag-cyan font-mono">
           PAGE {page}
         </span>
+      </div>
+
+      {/* Quick World Cup & Major Tournament Presets */}
+      <div className="flex flex-wrap items-center gap-2">
+        {tournaments.filter(t => t.group !== 'more').map((t) => {
+          const active = tid === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                setTid(t.id);
+                setTournament(t.tournament || 0);
+                setSeries(t.series || 5);
+                setFormat(t.format ?? -1);
+                setSeason('-1');
+                setPage(1);
+                setSortKey(null);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
+                  : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100 dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-700'
+              }`}
+            >
+              {t.name}
+            </button>
+          );
+        })}
       </div>
 
       {/* Toolbar / Selectors */}
