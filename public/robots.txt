@@ -9,4 +9,3 @@ User-agent: Googlebot-News
 Allow: /
 
 Sitemap: https://cricdate.pages.dev/sitemap.xml
-Sitemap: https://cricdate-bnd.onrender.com/sitemap.xml

@@ -1,0 +1,14 @@
+# CricDate
+
+> Real-time cricket match center, live scores, ball-by-ball commentary, interactive match calendar, series standings, team records, and ICC global rankings.
+
+- Site: https://cricdate.pages.dev/
+- Sitemap: https://cricdate.pages.dev/sitemap.xml
+
+## Public Sections
+- [Matches](https://cricdate.pages.dev/): Live cricket scores, India Men's Spotlight, Live Cricket Broadcasts, and interactive Match Calendar.
+- [Series](https://cricdate.pages.dev/series): Active and upcoming international and domestic cricket series, points tables, and fixtures.
+- [Calendar](https://cricdate.pages.dev/calendar): Season schedule filterable by month, date, and format.
+- [Teams](https://cricdate.pages.dev/teams): International and domestic cricket teams, squads, and records.
+- [Stats](https://cricdate.pages.dev/stats): Tournament archives, IPL, T20 World Cup, and ODI World Cup batting and bowling leaderboards.
+- [Rankings](https://cricdate.pages.dev/rankings): Official ICC Men's and Women's rankings across T20I, ODI, and Test formats.

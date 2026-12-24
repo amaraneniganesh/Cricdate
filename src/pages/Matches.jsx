@@ -305,32 +305,6 @@ export default function Matches() {
   };
 
   useEffect(() => {
-    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    const liveCount = fixtures.filter((f) => f.status === 'live').length;
-    const spotText = spotlightMatch
-      ? `${spotlightMatch.team1} vs ${spotlightMatch.team2}${spotlightMatch.seriesName ? ` (${spotlightMatch.seriesName})` : ''}`
-      : 'Live Cricket Scores & Schedule';
-
-    applySeo({
-      title: `Cricdate | Matches — ${spotText}`,
-      description: `Live cricket scores for ${todayStr}${liveCount ? ` (${liveCount} live matches now)` : ''}. Follow ${spotText}, ball-by-ball commentary, and upcoming fixtures on CricDate.`,
-      keywords: `live cricket score, cricket matches today, ${spotlightMatch?.team1 || 'India'} cricket, CricDate`,
-      path: '/',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: 'CricDate',
-        url: 'https://cricdate.pages.dev/',
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: 'https://cricdate.pages.dev/?q={search_term_string}',
-          'query-input': 'required name=search_term_string',
-        },
-      },
-    });
-  }, [fixtures, spotlightMatch]);
-
-  useEffect(() => {
     loadFixtures(false);
     const interval = setInterval(() => loadFixtures(true), 12000);
     return () => clearInterval(interval);
@@ -426,6 +400,32 @@ export default function Matches() {
     }
     return fixtures[0] || null;
   }, [fixtures]);
+
+  useEffect(() => {
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const liveCount = fixtures.filter((f) => f.status === 'live').length;
+    const spotText = spotlightMatch
+      ? `${spotlightMatch.team1} vs ${spotlightMatch.team2}${spotlightMatch.seriesName ? ` (${spotlightMatch.seriesName})` : ''}`
+      : 'Live Cricket Scores & Schedule';
+
+    applySeo({
+      title: `CricDate | Matches — ${spotText}`,
+      description: `Live cricket scores for ${todayStr}${liveCount ? ` (${liveCount} live matches now)` : ''}. Follow ${spotText}, ball-by-ball commentary, and upcoming fixtures on CricDate.`,
+      keywords: `live cricket score, cricket matches today, ${spotlightMatch?.team1 || 'India'} cricket, CricDate`,
+      path: '/',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'CricDate',
+        url: 'https://cricdate.pages.dev/',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: 'https://cricdate.pages.dev/?q={search_term_string}',
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    });
+  }, [fixtures, spotlightMatch]);
 
   // Live & matching suggestions for the search bar dropdown
   const searchSuggestions = useMemo(() => {
