@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ChevronRight, Trophy, Calendar } from 'lucide-react';
 import Badge from '../components/Badge';
 import { apiUrl } from '../config/api';
@@ -8,7 +8,6 @@ import { applySeo } from '../utils/seo';
 export default function Series() {
   const [series, setSeries] = useState([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
 
   useEffect(() => {
     applySeo({
@@ -56,9 +55,9 @@ export default function Series() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {series.map((s) => (
-          <div
+          <Link
             key={s.sf}
-            onClick={() => navigate(`/series/${s.sf}`)}
+            to={`/series/${encodeURIComponent(s.sf)}`}
             className="md-card p-5 cursor-pointer flex flex-col justify-between group hover:border-black transition-all"
           >
             <div>
@@ -83,7 +82,7 @@ export default function Series() {
               <span>View Standings & Matches</span>
               <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform text-sky-600" />
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

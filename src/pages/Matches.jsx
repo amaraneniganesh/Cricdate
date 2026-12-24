@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   MapPin,
   Clock,
@@ -238,6 +238,7 @@ export default function Matches() {
   });
 
   const toggleFavorite = (matchKey, e) => {
+    e.preventDefault();
     e.stopPropagation();
     setFavorites((prev) => {
       const next = new Set(prev);
@@ -611,9 +612,9 @@ export default function Matches() {
 
       {/* ================= 3. SPOTLIGHT HERO: ALWAYS INDIA MATCH IF PRESENT ================= */}
       {spotlightMatch && (
-        <div
-          onClick={() => navigate(`/matches/${encodeURIComponent(spotlightMatch.key)}`)}
-          className="md-panel p-4 sm:p-6 md:p-8 cursor-pointer group hover:border-black transition-all duration-200"
+        <Link
+          to={`/matches/${encodeURIComponent(spotlightMatch.key)}`}
+          className="block md-panel p-4 sm:p-6 md:p-8 cursor-pointer group hover:border-black transition-all duration-200"
         >
           {/* Top Row: Format, Series, Venue & Status Badge */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-4 md:mb-6 relative z-10 border-b border-neutral-200 pb-3">
@@ -781,7 +782,7 @@ export default function Matches() {
               <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </div>
           </div>
-        </div>
+        </Link>
       )}
 
       {/* ================= 4. CREX-STYLE TOP LIVE MATCHES ROW ================= */}
@@ -1170,7 +1171,8 @@ function MatchCard({ match, isStarred, onToggleStar, onClick }) {
   const headerText = [matchDesc, match.venue].filter(Boolean).join(', ');
 
   return (
-    <div
+    <Link
+      to={`/matches/${encodeURIComponent(match.key)}`}
       onClick={onClick}
       className={`md-card group relative flex flex-col justify-between cursor-pointer transition-all ${
         isLive ? 'md-card-accent-red' : isCompleted ? 'md-card-accent-cyan' : ''
@@ -1280,7 +1282,7 @@ function MatchCard({ match, isStarred, onToggleStar, onClick }) {
           <ChevronRight className="w-3.5 h-3.5" />
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -1297,7 +1299,8 @@ function MatchCompactRow({ match, isStarred, onToggleStar, onClick }) {
   const isBatting2 = isLive && (match.battingTeamKey ? match.battingTeamKey === match.team2Key : isChasing);
 
   return (
-    <div
+    <Link
+      to={`/matches/${encodeURIComponent(match.key)}`}
       onClick={onClick}
       className="group px-4 py-3 hover:bg-neutral-50 transition-colors flex items-center justify-between gap-4 cursor-pointer"
     >
@@ -1373,6 +1376,6 @@ function MatchCompactRow({ match, isStarred, onToggleStar, onClick }) {
 
         <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-black transform group-hover:translate-x-0.5 transition-transform" />
       </div>
-    </div>
+    </Link>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import SegmentControl from '../components/SegmentControl';
 import { toDateKey } from '../components/MatchCalendar';
@@ -94,7 +94,6 @@ export default function Calendar() {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
-  const navigate = useNavigate();
 
   useEffect(() => {
     applySeo({
@@ -429,9 +428,9 @@ export default function Calendar() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
                 {fixtures.map((f) => (
-                  <div
+                  <Link
                     key={f.id}
-                    onClick={() => navigate(`/series/${f.sf}`)}
+                    to={`/series/${encodeURIComponent(f.sf)}`}
                     className="md-card p-4 cursor-pointer flex flex-col justify-between group hover:border-black transition-all"
                   >
                     <div>
@@ -453,7 +452,7 @@ export default function Calendar() {
                       <span>View Fixture</span>
                       <ChevronRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform text-sky-600" />
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </section>

@@ -1,5 +1,5 @@
 const SITE_URL = 'https://cricdate.pages.dev';
-const DEFAULT_IMAGE = `${SITE_URL}/images/image.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/og-1200x630.jpg`;
 const SITE_NAME = 'CricDate';
 
 function upsertMeta(attrName, attrValue, content) {
@@ -128,11 +128,14 @@ export function applySeo({
 
   // Open Graph
   upsertMeta('property', 'og:type', type);
+  upsertMeta('property', 'og:locale', 'en_US');
   upsertMeta('property', 'og:site_name', SITE_NAME);
   upsertMeta('property', 'og:title', fullTitle);
   upsertMeta('property', 'og:description', desc);
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:image', ogImage);
+  upsertMeta('property', 'og:image:width', '1200');
+  upsertMeta('property', 'og:image:height', '630');
 
   // Twitter / X
   upsertMeta('name', 'twitter:card', 'summary_large_image');

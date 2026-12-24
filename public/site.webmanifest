@@ -1,0 +1,21 @@
+{
+  "name": "CricDate — Live Cricket Scores, Calendar & Rankings",
+  "short_name": "CricDate",
+  "description": "Real-time cricket match center with live scores, ball-by-ball commentary, interactive match calendar, series, team stats, and ICC rankings.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/images/image.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -4,33 +4,67 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/images/image.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cricdate | Matches</title>
-    <meta name="description" content="CricDate — Live cricket scores, ball-by-ball commentary, match calendar, series, team stats, and ICC rankings." />
+    <title>CricDate – Live Cricket Scores, Match Calendar &amp; ICC Rankings</title>
+    <meta name="description" content="CricDate — Live cricket scores, ball-by-ball commentary, interactive match calendar, series fixtures, team stats, and ICC rankings." />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="https://cricdate.pages.dev/" />
 
     <!-- Open Graph / Social Link Sharing -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="CricDate" />
-    <meta property="og:title" content="CricDate | Live Cricket Scores, Calendar & Rankings" />
+    <meta property="og:title" content="CricDate – Live Cricket Scores, Match Calendar &amp; ICC Rankings" />
     <meta property="og:description" content="Real-time cricket match center with live scores, ball-by-ball commentary, interactive match calendar, series, team stats, and ICC rankings." />
     <meta property="og:url" content="https://cricdate.pages.dev/" />
-    <meta property="og:image" content="https://cricdate.pages.dev/images/image.png" />
-    <meta property="og:image:alt" content="CricDate Logo & Banner" />
+    <meta property="og:image" content="https://cricdate.pages.dev/og-1200x630.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CricDate — Today's Live Cricket Matches, Scores &amp; Rankings" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CricDate | Live Cricket Scores, Calendar & Rankings" />
+    <meta name="twitter:title" content="CricDate – Live Cricket Scores, Match Calendar &amp; ICC Rankings" />
     <meta name="twitter:description" content="Real-time cricket match center with live scores, ball-by-ball commentary, interactive match calendar, series, team stats, and ICC rankings." />
-    <meta name="twitter:image" content="https://cricdate.pages.dev/images/image.png" />
-    <meta name="twitter:image:alt" content="CricDate Logo & Banner" />
+    <meta name="twitter:image" content="https://cricdate.pages.dev/og-1200x630.jpg" />
+    <meta name="twitter:image:alt" content="CricDate — Today's Live Cricket Matches, Scores &amp; Rankings" />
+
+    <script id="cricdate-jsonld" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "CricDate",
+        "url": "https://cricdate.pages.dev/",
+        "description": "Real-time cricket match center with live scores, ball-by-ball commentary, interactive match calendar, series, team stats, and ICC rankings.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://cricdate.pages.dev/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Rajdhani:wght@500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body class="bg-white text-black">
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width:960px;margin:40px auto;padding:0 16px;font-family:system-ui,sans-serif">
+        <h1>CricDate – Live Cricket Scores, Match Calendar &amp; ICC Rankings</h1>
+        <p>Follow today's live cricket matches, ball-by-ball commentary, full scorecards, series schedules, team records, and ICC global rankings.</p>
+        <nav aria-label="Main navigation">
+          <a href="/">Matches</a> ·
+          <a href="/series">Series</a> ·
+          <a href="/calendar">Calendar</a> ·
+          <a href="/teams">Teams</a> ·
+          <a href="/stats">Stats</a> ·
+          <a href="/rankings">Rankings</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -11,6 +11,7 @@ import Teams from './pages/Teams';
 import Stats from './pages/Stats';
 import Rankings from './pages/Rankings';
 import PlayerDetail from './pages/PlayerDetail';
+import NotFound from './pages/NotFound';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
               <Route path="/teams" element={<Teams />} />
               <Route path="/stats" element={<Stats />} />
               <Route path="/rankings" element={<Rankings />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
         </div>
