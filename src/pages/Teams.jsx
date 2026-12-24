@@ -18,6 +18,7 @@ import {
 import Flag from '../components/Flag';
 import PlayerJersey, { Shirt } from '../components/JerseyAvatar';
 import { apiUrl } from '../config/api';
+import { applySeo } from '../utils/seo';
 
 function RecordCard({ label, value, player, icon: Icon }) {
   if (!value && value !== 0) return null;
@@ -66,7 +67,27 @@ export default function Teams() {
   const [selectedRecordFormat, setSelectedRecordFormat] = useState('all');
 
   useEffect(() => {
-    document.title = detail?.name ? `Cricdate | ${detail.name}` : 'Cricdate | Teams';
+    if (detail?.name) {
+      applySeo({
+        title: `Cricdate | ${detail.name} Cricket Team — Matches, Squad, Records & Stats`,
+        description: `Follow ${detail.name} cricket team fixtures, recent results, current squad, and format-wise records on CricDate.`,
+        keywords: `${detail.name} cricket, ${detail.name} squad, ${detail.name} matches, ${detail.name} stats`,
+        path: '/teams',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'SportsTeam',
+          name: detail.name,
+          sport: 'Cricket',
+          url: 'https://cricdate.pages.dev/teams',
+        },
+      });
+    } else {
+      applySeo({
+        title: 'Cricdate | Teams',
+        description: 'Explore international and domestic cricket teams, squads, match schedules, and team records on CricDate.',
+        path: '/teams',
+      });
+    }
   }, [detail]);
 
   // Fetch teams list

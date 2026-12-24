@@ -18,6 +18,7 @@ import {
 import Flag from '../components/Flag';
 import { fetchPlayerOverview } from '../services/playerService';
 import { apiUrl } from '../config/api';
+import { applySeo, buildNewsArticleJsonLd } from '../utils/seo';
 
 export default function PlayerDetail() {
   const { playerKey } = useParams();
@@ -33,8 +34,47 @@ export default function PlayerDetail() {
 
   useEffect(() => {
     const name = data?.basicInfo?.name || data?.name;
-    document.title = name ? `Cricdate | ${name}` : 'Cricdate | Player Profile';
-  }, [data]);
+    const country = data?.basicInfo?.country || data?.country || '';
+    const role = data?.basicInfo?.role || data?.role || 'Cricketer';
+    const isPublic = data?.isPublic !== false;
+    if (name) {
+      const path = `/player/${encodeURIComponent(playerKey || '')}`;
+      const isNewsTab = activeTab === 'news';
+      applySeo({
+        title: isNewsTab
+          ? `Cricdate | ${name} Latest Cricket News & Articles`
+          : `Cricdate | ${name} Profile, Career Stats, Records & Recent Matches`,
+        description: isNewsTab
+          ? `Latest cricket news, updates, and articles about ${name}${country ? ` (${country})` : ''} on CricDate.`
+          : `View ${name}${country ? ` (${country})` : ''} cricket profile, career batting and bowling stats, ICC rankings, and recent match performances on CricDate.`,
+        keywords: `${name}, ${name} news, ${name} stats, ${name} cricket profile, ${country} cricketer`,
+        path,
+        type: isNewsTab ? 'article' : 'profile',
+        isPublic,
+        jsonLd: isNewsTab
+          ? buildNewsArticleJsonLd({
+              headline: `${name} Latest Cricket News & Updates`,
+              description: `Cricket news and stories featuring ${name}${country ? ` (${country})` : ''}.`,
+              path,
+              isPublic,
+            })
+          : {
+              '@context': 'https://schema.org',
+              '@type': 'Person',
+              name,
+              jobTitle: role,
+              nationality: country || undefined,
+              birthDate: data?.basicInfo?.birthDate || undefined,
+              url: `https://cricdate.pages.dev${path}`,
+            },
+      });
+    } else {
+      applySeo({
+        title: 'Cricdate | Player Profile',
+        path: `/player/${encodeURIComponent(playerKey || '')}`,
+      });
+    }
+  }, [data, playerKey, activeTab]);
 
   const loadPlayer = async () => {
     if (!playerKey) return;

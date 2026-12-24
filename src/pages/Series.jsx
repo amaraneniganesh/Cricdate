@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Trophy, Calendar } from 'lucide-react';
 import Badge from '../components/Badge';
 import { apiUrl } from '../config/api';
+import { applySeo } from '../utils/seo';
 
 export default function Series() {
   const [series, setSeries] = useState([]);
@@ -10,7 +11,11 @@ export default function Series() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'Cricdate | Series';
+    applySeo({
+      title: 'Cricdate | Series',
+      description: 'Browse upcoming and ongoing international and domestic cricket series, tours, and tournaments on CricDate.',
+      path: '/series',
+    });
     fetch(apiUrl('/api/series/upcoming'))
       .then((res) => res.json())
       .then((d) => {

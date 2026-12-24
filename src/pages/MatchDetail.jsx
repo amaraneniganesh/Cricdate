@@ -28,6 +28,7 @@ import Badge from '../components/Badge';
 import Flag from '../components/Flag';
 import PlayerJersey from '../components/JerseyAvatar';
 import { apiUrl } from '../config/api';
+import { applySeo } from '../utils/seo';
 
 function getBallClass(b) {
   const v = String(b || '').replace(/^\^+/, '').toLowerCase().trim();
@@ -284,10 +285,51 @@ export default function MatchDetail() {
   const [selectedScorecardInn, setSelectedScorecardInn] = useState(0);
 
   useEffect(() => {
-    const t1 = detail?.team1?.shortName || detail?.team1?.name;
-    const t2 = detail?.team2?.shortName || detail?.team2?.name;
-    document.title = t1 && t2 ? `Cricdate | ${t1} vs ${t2}` : 'Cricdate | Match Detail';
-  }, [detail]);
+    const t1Name = detail?.team1?.name || detail?.team1?.shortName;
+    const t2Name = detail?.team2?.name || detail?.team2?.shortName;
+    const t1Short = detail?.team1?.shortName || t1Name;
+    const t2Short = detail?.team2?.shortName || t2Name;
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+    if (t1Name && t2Name) {
+      const scoreSummary = [
+        detail.team1?.score ? `${t1Short} ${detail.team1.score}` : t1Short,
+        detail.team2?.score ? `${t2Short} ${detail.team2.score}` : t2Short,
+      ].join(' vs ');
+
+      applySeo({
+        title: `Cricdate | ${t1Short} vs ${t2Short} ${detail.format || ''} Live Score, Commentary & Scorecard`,
+        description: `${scoreSummary}${detail.seriesName ? ` - ${detail.seriesName}` : ''}${detail.venue ? ` at ${detail.venue}` : ''}. ${detail.equation || detail.statusText || `Live cricket score, ball-by-ball commentary, and scorecard for ${todayStr}`}.`,
+        keywords: `${t1Name} vs ${t2Name}, ${t1Short} vs ${t2Short} live score, ${detail.seriesName || 'cricket match'}, ${detail.format || 'cricket'} scorecard`,
+        path: `/matches/${encodeURIComponent(matchKey || '')}`,
+        type: 'article',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'SportsEvent',
+          name: `${t1Name} vs ${t2Name}${detail.seriesName ? ` - ${detail.seriesName}` : ''}`,
+          sport: 'Cricket',
+          url: `https://cricdate.pages.dev/matches/${encodeURIComponent(matchKey || '')}`,
+          eventStatus: 'https://schema.org/EventScheduled',
+          startDate: new Date().toISOString().slice(0, 10),
+          location: detail.venue
+            ? { '@type': 'Place', name: detail.venue }
+            : undefined,
+          homeTeam: { '@type': 'SportsTeam', name: t1Name },
+          awayTeam: { '@type': 'SportsTeam', name: t2Name },
+          competitor: [
+            { '@type': 'SportsTeam', name: t1Name },
+            { '@type': 'SportsTeam', name: t2Name },
+          ],
+          description: detail.equation || detail.statusText || `${t1Name} vs ${t2Name} cricket match`,
+        },
+      });
+    } else {
+      applySeo({
+        title: 'Cricdate | Match Detail',
+        path: `/matches/${encodeURIComponent(matchKey || '')}`,
+      });
+    }
+  }, [detail, matchKey]);
 
   const loadDetail = async (silent = false) => {
     if (!matchKey) return;

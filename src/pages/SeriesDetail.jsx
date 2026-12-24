@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Trophy, Calendar, CheckCircle2, XCircle, Minus } from 'lucide-react';
 import Flag from '../components/Flag';
 import { apiUrl } from '../config/api';
+import { applySeo } from '../utils/seo';
 
 function FormChip({ r }) {
   const isWin = r === 'W';
@@ -22,8 +23,15 @@ export default function SeriesDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = data?.series?.name ? `Cricdate | ${data.series.name}` : 'Cricdate | Series Detail';
-  }, [data]);
+    const sName = data?.seriesName || data?.series?.name;
+    applySeo({
+      title: sName ? `Cricdate | ${sName} — Fixtures, Points Table & Results` : 'Cricdate | Series Detail',
+      description: sName
+        ? `View ${sName} schedule, points table, net run rate, and match results on CricDate.`
+        : 'Series fixtures, points table, and results on CricDate.',
+      path: `/series/${encodeURIComponent(sf || '')}`,
+    });
+  }, [data, sf]);
 
   useEffect(() => {
     setLoading(true);

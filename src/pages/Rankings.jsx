@@ -5,6 +5,7 @@ import SegmentControl from '../components/SegmentControl';
 import Flag from '../components/Flag';
 import PlayerJersey from '../components/JerseyAvatar';
 import { apiUrl } from '../config/api';
+import { applySeo } from '../utils/seo';
 
 const FMT_ID = { test: 3, odi: 1, t20: 2 };
 
@@ -18,7 +19,17 @@ export default function Rankings() {
 
   // Load front rankings (top 10)
   useEffect(() => {
-    document.title = 'Cricdate | Rankings';
+    const genderLabel = gender === 1 ? "Women's" : "Men's";
+    const playLabel = play === 0 ? 'Teams' : play === 1 ? 'Batters' : play === 2 ? 'Bowlers' : 'All-Rounders';
+    const fmtLabel = format.toUpperCase();
+
+    applySeo({
+      title: `Cricdate | ICC ${genderLabel} ${fmtLabel} ${playLabel} Rankings`,
+      description: `Official ICC ${genderLabel} ${fmtLabel} ${playLabel} rankings, ratings, and points table updated live on CricDate.`,
+      keywords: `ICC rankings, ${genderLabel} ${fmtLabel} ${playLabel} rankings, cricket rankings`,
+      path: '/rankings',
+    });
+
     setLoading(true);
     fetch(apiUrl(`/api/rankings?play=${play}&gender=${gender}`))
       .then(res => res.json())

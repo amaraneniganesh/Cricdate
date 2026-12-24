@@ -4,6 +4,7 @@ import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, X } from 'l
 import SegmentControl from '../components/SegmentControl';
 import { toDateKey } from '../components/MatchCalendar';
 import { apiUrl } from '../config/api';
+import { applySeo } from '../utils/seo';
 
 const MONTHS_MAP = {
   jan: 0, january: 0,
@@ -96,7 +97,11 @@ export default function Calendar() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'Cricdate | Calendar';
+    applySeo({
+      title: 'Cricdate | Calendar',
+      description: 'Explore the complete international and domestic cricket schedule and upcoming fixtures calendar on CricDate.',
+      path: '/calendar',
+    });
   }, []);
 
   useEffect(() => {

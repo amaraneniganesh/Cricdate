@@ -4,6 +4,7 @@ import SegmentControl from '../components/SegmentControl';
 import Flag from '../components/Flag';
 import PlayerJersey from '../components/JerseyAvatar';
 import { apiUrl } from '../config/api';
+import { applySeo } from '../utils/seo';
 
 const BAT_COLS = [
   ['mat', 'Mat'], ['inns', 'Inns'], ['runs', 'Runs'], ['hs', 'HS'],
@@ -33,8 +34,13 @@ export default function Stats() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    document.title = 'Cricdate | Stats';
-  }, []);
+    const activeT = tournaments.find((x) => x.id === tid)?.name || 'Tournament';
+    applySeo({
+      title: `Cricdate | ${activeT} Stats & Records`,
+      description: `Explore ${activeT} batting and bowling records, most runs, most sixes, and most wickets on CricDate.`,
+      path: '/stats',
+    });
+  }, [tid, tournaments]);
 
   // Meta dropdowns
   const [tournaments, setTournaments] = useState([
