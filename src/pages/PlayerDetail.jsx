@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
+  ChevronLeft,
   ChevronRight,
   ExternalLink,
   Calendar,
@@ -30,7 +32,7 @@ export default function PlayerDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'matches' | 'news'
-  const [selectedMedia, setSelectedMedia] = useState(null);
+  const [selectedMediaIndex, setSelectedMediaIndex] = useState(null);
   const [imgError, setImgError] = useState(false);
   const [jerseyFailed, setJerseyFailed] = useState(false);
 
@@ -97,6 +99,32 @@ export default function PlayerDetail() {
     loadPlayer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [playerKey]);
+
+  const mediaItems = data?.media || [];
+  const selectedMedia =
+    selectedMediaIndex !== null && mediaItems[selectedMediaIndex]
+      ? mediaItems[selectedMediaIndex]
+      : null;
+
+  useEffect(() => {
+    if (selectedMediaIndex === null) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedMediaIndex(null);
+      } else if (e.key === 'ArrowRight' && mediaItems.length > 1) {
+        setSelectedMediaIndex((prev) => (prev + 1) % mediaItems.length);
+      } else if (e.key === 'ArrowLeft' && mediaItems.length > 1) {
+        setSelectedMediaIndex((prev) => (prev - 1 + mediaItems.length) % mediaItems.length);
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedMediaIndex, mediaItems.length]);
 
   if (loading) {
     return (
@@ -710,58 +738,150 @@ export default function PlayerDetail() {
               No media images available for this player.
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
               {media.map((item, idx) => (
-                <div
+                <button
+                  type="button"
                   key={idx}
-                  onClick={() => setSelectedMedia(item)}
-                  className="md-card group relative aspect-square overflow-hidden cursor-pointer"
+                  onClick={() => setSelectedMediaIndex(idx)}
+                  className="group relative aspect-square rounded-2xl border border-neutral-200 bg-neutral-100 overflow-hidden cursor-pointer shadow-xs hover:shadow-md hover:border-sky-400 transition-all text-left"
                 >
                   <img
                     src={item.url}
-                    alt=""
+                    alt={`${basicInfo.name} photo ${idx + 1}`}
                     loading="lazy"
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                   {item.isVideo && (
-                    <div className="absolute top-2 right-2 px-2 py-0.5 rounded md-tag md-tag-red text-[10px]">
+                    <div className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-red-600 text-white font-mono font-bold text-[10px] shadow-xs">
                       <span>VIDEO</span>
                     </div>
                   )}
-                </div>
+                </button>
               ))}
             </div>
           )}
         </div>
       )}
 
-      {/* Media Zoom Modal */}
-      {selectedMedia && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setSelectedMedia(null)}
-        >
+      {/* Responsive Media Lightbox Modal (portaled to document.body so fixed inset-0 is always viewport-relative) */}
+      {selectedMedia &&
+        createPortal(
           <div
-            className="max-w-3xl w-full md-panel space-y-3 p-4"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-6"
+            onClick={() => setSelectedMediaIndex(null)}
           >
-            <div className="flex justify-between items-center text-xs font-mono text-neutral-500">
-              <span>{basicInfo.name} Media Capture</span>
-              <button
-                onClick={() => setSelectedMedia(null)}
-                className="p-1 rounded bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+            <div
+              className="w-full max-w-4xl rounded-2xl sm:rounded-3xl border border-neutral-200 bg-white shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Lightbox Header */}
+              <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-neutral-200 bg-white">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex-none">
+                    <Camera className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="font-hud font-bold text-xs sm:text-sm text-black truncate">
+                      {basicInfo.name}
+                    </h4>
+                    <p className="text-[11px] font-mono text-neutral-500">
+                      Photo {selectedMediaIndex + 1} of {media.length}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 flex-none">
+                  <a
+                    href={selectedMedia.url2 || selectedMedia.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-xs font-hud font-bold text-black transition-colors"
+                  >
+                    <span>Original</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMediaIndex(null)}
+                    className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 text-black transition-colors cursor-pointer"
+                    aria-label="Close image preview"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Image Stage */}
+              <div className="relative flex-1 bg-neutral-950 flex items-center justify-center p-2 sm:p-4 min-h-[240px] overflow-hidden">
+                {media.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedMediaIndex((prev) => (prev - 1 + media.length) % media.length)
+                    }
+                    className="hidden sm:inline-flex items-center justify-center absolute left-3 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-black shadow-lg transition-all cursor-pointer"
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                )}
+
+                <img
+                  src={selectedMedia.url2 || selectedMedia.url}
+                  alt={`${basicInfo.name} media ${selectedMediaIndex + 1}`}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[65dvh] sm:max-h-[72dvh] w-auto max-w-full object-contain rounded-lg select-none"
+                />
+
+                {media.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedMediaIndex((prev) => (prev + 1) % media.length)
+                    }
+                    className="hidden sm:inline-flex items-center justify-center absolute right-3 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-black shadow-lg transition-all cursor-pointer"
+                    aria-label="Next image"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Mobile Footer Navigation */}
+              {media.length > 1 && (
+                <div className="flex sm:hidden items-center justify-between gap-3 px-4 py-2.5 border-t border-neutral-200 bg-white">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedMediaIndex((prev) => (prev - 1 + media.length) % media.length)
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-neutral-200 bg-neutral-50 text-xs font-hud font-bold text-black"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Prev</span>
+                  </button>
+                  <span className="text-xs font-mono text-neutral-500">
+                    {selectedMediaIndex + 1} / {media.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedMediaIndex((prev) => (prev + 1) % media.length)
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-neutral-200 bg-neutral-50 text-xs font-hud font-bold text-black"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
             </div>
-            <img
-              src={selectedMedia.url2 || selectedMedia.url}
-              alt=""
-              className="w-full max-h-[70vh] object-contain rounded-lg"
-            />
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
