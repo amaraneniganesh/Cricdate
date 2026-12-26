@@ -534,65 +534,99 @@ export default function Matches() {
 
   return (
     <div className="space-y-6 pb-12 max-w-7xl mx-auto md-rise">
-      {/* ================= 1. HEADER & CONTROLS ================= */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
-        <div>
-          <h1 className="font-display text-4xl sm:text-5xl tracking-wide text-black flex items-center gap-3">
-            <span>MATCHES</span>
-          </h1>
+      {/* ================= 1. HEADER & CONTROLS HERO WITH FADING STADIUM BG ================= */}
+      <div className="relative rounded-3xl border border-neutral-200 bg-white overflow-hidden px-5 py-6 sm:px-8 sm:py-8 shadow-sm">
+        {/* Fading Stadium Background Image */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-4/5 opacity-80 dark:opacity-35"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to left, rgba(0,0,0,0.95) 12%, rgba(0,0,0,0.5) 55%, transparent 92%)',
+            maskImage:
+              'linear-gradient(to left, rgba(0,0,0,0.95) 12%, rgba(0,0,0,0.5) 55%, transparent 92%)',
+          }}
+        >
+          <img
+            src="/stadium-bg.jpg"
+            alt=""
+            className="w-full h-full object-cover object-center"
+          />
         </div>
 
-        {/* Action Controls: Refresh, View Switcher & Series Grouping */}
-        <div className="flex items-center flex-wrap gap-2.5 self-start lg:self-center">
-          {/* Refresh Button */}
-          <button
-            onClick={() => loadFixtures(true)}
-            disabled={isRefreshing}
-            className="md-btn md-btn-ghost text-xs"
-            title="Refresh live fixtures"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-sky-600' : ''}`} />
-            <span>{isRefreshing ? 'Syncing...' : 'Sync'}</span>
-          </button>
+        {/* Soft sky-blue atmospheric wash */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60 dark:opacity-30"
+          style={{
+            background:
+              'linear-gradient(110deg, rgba(255,255,255,0.94) 18%, rgba(224,242,254,0.45) 58%, rgba(29,78,216,0.22) 100%)',
+          }}
+        />
 
-          {/* Group By Tournament Toggle */}
-          <button
-            onClick={() => setGroupBySeries((prev) => !prev)}
-            className={`md-btn text-xs ${
-              groupBySeries
-                ? 'md-btn-red text-white'
-                : 'md-btn-ghost'
-            }`}
-            title="Group fixtures by Tournament / Series"
-          >
-            <Trophy className="w-3.5 h-3.5" />
-            <span>Tournaments</span>
-          </button>
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-3">
+              <span className="font-hud font-bold text-[11px] sm:text-xs tracking-[0.22em] uppercase text-sky-700">
+                International Cricket
+              </span>
+              <span className="h-px w-14 bg-sky-400/70" />
+            </div>
+            <h1 className="font-display text-4xl sm:text-5xl font-black tracking-tight text-black leading-none">
+              MATCHES
+            </h1>
+            <p className="text-xs sm:text-sm text-neutral-600 font-hud">
+              Live scores, fixtures and more...
+            </p>
+          </div>
 
-          {/* View Mode Switcher: Cards vs Compact List */}
-          <div className="flex items-center p-1 rounded-lg border border-neutral-200 bg-neutral-100">
+          {/* Action Controls: Sync, Tournaments & View Switcher */}
+          <div className="flex items-center flex-wrap gap-2.5 self-start">
             <button
-              onClick={() => handleViewChange('grid')}
-              className={`p-1.5 rounded transition-all cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-black text-white shadow-xs'
-                  : 'text-neutral-600 hover:text-black'
-              }`}
-              title="Cards Grid View"
+              onClick={() => loadFixtures(true)}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 border border-neutral-200 shadow-xs text-xs font-hud font-bold text-black hover:border-neutral-300 transition-all cursor-pointer"
+              title="Refresh live fixtures"
             >
-              <Grid className="w-3.5 h-3.5" />
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-sky-600' : ''}`} />
+              <span>{isRefreshing ? 'Syncing...' : 'Sync'}</span>
             </button>
+
             <button
-              onClick={() => handleViewChange('compact')}
-              className={`p-1.5 rounded transition-all cursor-pointer ${
-                viewMode === 'compact'
-                  ? 'bg-black text-white shadow-xs'
-                  : 'text-neutral-600 hover:text-black'
+              onClick={() => setGroupBySeries((prev) => !prev)}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-hud font-bold shadow-xs transition-all cursor-pointer ${
+                groupBySeries
+                  ? 'bg-red-600 text-white border border-red-600'
+                  : 'bg-[#0f172a] text-white border border-[#0f172a] hover:bg-neutral-800'
               }`}
-              title="Compact Match List"
+              title="Group fixtures by Tournament / Series"
             >
-              <List className="w-3.5 h-3.5" />
+              <Trophy className="w-3.5 h-3.5" />
+              <span>Tournaments</span>
             </button>
+
+            <div className="flex items-center p-1 rounded-full border border-neutral-200 bg-white/95 shadow-xs">
+              <button
+                onClick={() => handleViewChange('grid')}
+                className={`p-1.5 rounded-full transition-all cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-[#0f172a] text-white shadow-xs'
+                    : 'text-neutral-600 hover:text-black'
+                }`}
+                title="Cards Grid View"
+              >
+                <Grid className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => handleViewChange('compact')}
+                className={`p-1.5 rounded-full transition-all cursor-pointer ${
+                  viewMode === 'compact'
+                    ? 'bg-[#0f172a] text-white shadow-xs'
+                    : 'text-neutral-600 hover:text-black'
+                }`}
+                title="Compact Match List"
+              >
+                <List className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -614,26 +648,35 @@ export default function Matches() {
       {spotlightMatch && (
         <Link
           to={`/matches/${encodeURIComponent(spotlightMatch.key)}`}
-          className="block md-panel p-4 sm:p-6 md:p-8 cursor-pointer group hover:border-black transition-all duration-200"
+          className="relative block rounded-3xl border border-neutral-200 bg-white p-4 sm:p-6 md:p-7 shadow-sm cursor-pointer group hover:border-sky-400 transition-all duration-200 overflow-hidden"
         >
+          {/* Subtle diagonal blue geometric side accents */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-20"
+            style={{
+              background:
+                'linear-gradient(125deg, rgba(14,165,233,0.16) 0%, transparent 28%, transparent 72%, rgba(37,99,235,0.18) 100%)',
+            }}
+          />
+
           {/* Top Row: Format, Series, Venue & Status Badge */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-4 md:mb-6 relative z-10 border-b border-neutral-200 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-4 md:mb-6 relative z-10 border-b border-neutral-200/80 pb-3">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               {isIndiaMatch(spotlightMatch) ? (
-                <span className="md-tag md-tag-red flex items-center gap-1 font-mono whitespace-nowrap flex-none">
-                  <Flame className="w-3 h-3 text-white" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white font-mono font-bold text-[11px] whitespace-nowrap flex-none">
+                  <Radio className="w-3 h-3" />
                   <span>INDIA SPOTLIGHT</span>
                 </span>
               ) : (
-                <span className="md-tag md-tag-gold font-mono whitespace-nowrap flex-none">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-mono font-bold text-[11px] whitespace-nowrap flex-none">
                   FEATURED MATCH
                 </span>
               )}
 
-              <span className="md-tag md-tag-cyan font-mono whitespace-nowrap flex-none">
+              <span className="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 font-mono font-bold text-[11px] whitespace-nowrap flex-none">
                 {spotlightMatch.format || 'CRICKET'}
               </span>
-              <span className="text-neutral-400 hidden sm:inline">·</span>
+              <span className="text-neutral-400 hidden sm:inline">•</span>
               <span className="font-bold text-black tracking-wide truncate hidden sm:inline">
                 {spotlightMatch.seriesName}
               </span>
@@ -649,17 +692,17 @@ export default function Matches() {
 
               {/* Status Badge */}
               {spotlightMatch.status === 'live' ? (
-                <div className="md-tag md-tag-red whitespace-nowrap">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white font-mono font-bold text-[11px] whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                   <span>{spotlightMatch.statusText || 'LIVE NOW'}</span>
                 </div>
               ) : spotlightMatch.status === 'completed' ? (
-                <div className="md-tag md-tag-cyan whitespace-nowrap">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-mono font-bold text-[11px] whitespace-nowrap">
                   <Trophy className="w-3 h-3 text-sky-700" />
                   <span>{spotlightMatch.statusText || 'Finished'}</span>
                 </div>
               ) : (
-                <div className="md-tag md-tag-mute font-mono whitespace-nowrap">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-neutral-200 text-black font-mono font-bold text-[11px] whitespace-nowrap">
                   <Clock className="w-3 h-3 text-amber-600" />
                   <span>{formatMatchTime(spotlightMatch.startTime) || 'Upcoming'}</span>
                 </div>
@@ -732,9 +775,11 @@ export default function Matches() {
               </div>
             </div>
 
-            {/* VS Middle Pillar */}
-            <div className="md:col-span-1 text-center font-display text-2xl text-neutral-400">
-              VS
+            {/* VS Middle Pillar with subtle side lines */}
+            <div className="md:col-span-1 flex items-center justify-center gap-2">
+              <span className="hidden xl:block h-px w-8 bg-neutral-200" />
+              <span className="font-display text-2xl text-neutral-400">VS</span>
+              <span className="hidden xl:block h-px w-8 bg-neutral-200" />
             </div>
 
             {/* Team 2 */}
@@ -777,7 +822,7 @@ export default function Matches() {
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-sky-700 group-hover:text-black transition-colors">
+            <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 text-white text-xs font-bold uppercase tracking-wider shadow-xs group-hover:bg-blue-700 transition-colors">
               <span>Enter Match Center</span>
               <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </div>

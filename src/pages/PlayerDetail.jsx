@@ -14,8 +14,10 @@ import {
   Activity,
   Zap,
   X,
+  BarChart3,
 } from 'lucide-react';
 import Flag from '../components/Flag';
+import PlayerHeroBackdrop from '../components/PlayerHeroBackdrop';
 import { fetchPlayerOverview } from '../services/playerService';
 import { apiUrl } from '../config/api';
 import { applySeo, buildNewsArticleJsonLd } from '../utils/seo';
@@ -175,32 +177,51 @@ export default function PlayerDetail() {
 
   const matchesList = Array.from(matchMap.values()).sort((a, b) => (b.date || 0) - (a.date || 0));
 
+  const roleLabel = (basicInfo.role || basicInfo.headerRole || 'CRICKETER').toUpperCase();
+  const countryLabel = (basicInfo.nationality || basicInfo.primaryTeamCode || 'INTERNATIONAL').toUpperCase();
+  const heroMediaUrl =
+    (media || []).find((m) => m && !m.isVideo && (m.url2 || m.url))?.url2 ||
+    (media || []).find((m) => m && !m.isVideo && m.url)?.url ||
+    media?.[0]?.url2 ||
+    media?.[0]?.url ||
+    '';
+
   return (
     <div className="space-y-6 md-rise">
-      {/* Top back button */}
+      {/* Top back & refresh pills */}
       <div className="flex items-center justify-between">
         <button
           onClick={() => navigate(-1)}
-          className="md-btn md-btn-ghost text-xs"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-neutral-200 shadow-sm text-xs font-hud font-bold text-black hover:border-neutral-300 transition-all"
         >
-          <ArrowLeft className="w-4 h-4 mr-1.5" />
+          <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back</span>
         </button>
 
         <button
           onClick={loadPlayer}
-          className="md-btn md-btn-ghost text-xs"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-neutral-200 shadow-sm text-xs font-hud font-bold text-black hover:border-neutral-300 transition-all"
         >
-          <RefreshCw className="w-3.5 h-3.5 mr-1.5 text-sky-600" />
+          <RefreshCw className="w-3.5 h-3.5 text-sky-600" />
           <span>Refresh</span>
         </button>
       </div>
 
       {/* ================= HERO PLAYER BANNER ================= */}
-      <div className="md-panel overflow-hidden">
-        <div className="px-6 pt-8 md:px-10 md:pt-10 flex flex-col md:flex-row items-center md:items-end gap-6 md:gap-10">
+      <div className="relative rounded-3xl border border-neutral-200 bg-white shadow-sm overflow-hidden">
+        {/* Dynamic country & player-specific backdrop */}
+        <PlayerHeroBackdrop
+          country={basicInfo.nationality}
+          teamCode={basicInfo.primaryTeamCode}
+          playerName={basicInfo.name}
+          role={basicInfo.role || basicInfo.headerRole}
+          jerseyNo={basicInfo.jerseyNo || player.jerseyNo}
+          heroImageUrl={heroMediaUrl}
+        />
+
+        <div className="relative z-10 px-5 pt-7 pb-4 md:px-10 md:pt-8 md:pb-5 flex flex-col md:flex-row items-center md:items-end gap-5 md:gap-9">
           {/* Player Vector Illustration / Bust Composite */}
-          <div className="relative w-52 h-56 md:w-60 md:h-64 flex-none flex items-end justify-center overflow-visible">
+          <div className="relative w-48 h-52 md:w-56 md:h-60 flex-none flex items-end justify-center overflow-visible">
             {!imgError ? (
               <div className="relative w-full h-full flex items-end justify-center">
                 {/* 1. Head image (z-10) */}
@@ -208,9 +229,9 @@ export default function PlayerDetail() {
                   src={player.avatarOrg || player.image}
                   alt={basicInfo.name}
                   referrerPolicy="no-referrer"
-                  className={`relative z-10 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all ${
+                  className={`relative z-10 object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.35)] transition-all ${
                     !jerseyFailed && basicInfo.primaryTeamKey
-                      ? 'w-36 h-36 md:w-44 md:h-44 mb-8 md:mb-10'
+                      ? 'w-32 h-32 md:w-40 md:h-40 mb-8 md:mb-10'
                       : 'w-full h-full object-bottom'
                   }`}
                   onError={() => setImgError(true)}
@@ -222,74 +243,90 @@ export default function PlayerDetail() {
                     src={apiUrl(`/api/img?jersey=${encodeURIComponent(basicInfo.primaryTeamKey)}`)}
                     alt=""
                     referrerPolicy="no-referrer"
-                    className="absolute bottom-0 z-20 w-48 md:w-56 h-auto object-contain pointer-events-none drop-shadow-[0_15px_25px_rgba(0,0,0,0.9)]"
+                    className="absolute bottom-0 z-20 w-44 md:w-52 h-auto object-contain pointer-events-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.4)]"
                     onError={() => setJerseyFailed(true)}
                   />
                 )}
               </div>
             ) : (
-              <div className="w-36 h-36 rounded-full bg-gradient-to-tr from-[#ff2b4a] to-[#a3001c] flex items-center justify-center font-display text-4xl text-white shadow-inner mb-4">
+              <div className="w-36 h-36 rounded-full bg-gradient-to-tr from-[#0284c7] to-[#0f172a] flex items-center justify-center font-display text-4xl text-white shadow-inner mb-4">
                 {initials}
               </div>
             )}
           </div>
 
           {/* Player Name and Header Details */}
-          <div className="flex-1 text-center md:text-left space-y-3 pb-6">
+          <div className="flex-1 text-center md:text-left space-y-3 pb-3 md:pb-5">
             <div className="space-y-0.5">
-              <span className="block font-hud font-bold text-xl md:text-2xl text-neutral-500 tracking-wider uppercase">
-                {basicInfo.firstName}
-              </span>
-              <h1 className="block font-display text-4xl md:text-6xl tracking-wide text-black">
+              {basicInfo.firstName && (
+                <span className="block font-hud font-bold text-lg md:text-2xl text-neutral-500 tracking-[0.22em] uppercase">
+                  {basicInfo.firstName}
+                </span>
+              )}
+              <h1 className="block font-display text-4xl md:text-6xl font-black tracking-tight text-black uppercase leading-[0.95]">
                 {basicInfo.lastName || basicInfo.name}
               </h1>
             </div>
 
+            <div className="font-hud font-bold text-xs md:text-sm tracking-[0.2em] uppercase text-neutral-700">
+              {roleLabel} <span className="mx-1.5 text-neutral-400">•</span> {countryLabel}
+            </div>
+
             {/* Sub-meta: Country, Age, Batting/Bowling style */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs text-neutral-800 font-hud font-semibold">
-              <div className="flex items-center gap-1.5 md-tag md-tag-cyan">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-1 text-xs font-hud font-semibold">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 border border-neutral-200 shadow-xs text-black">
                 {basicInfo.primaryTeamFlag ? (
-                  <Flag src={basicInfo.primaryTeamFlag} name={basicInfo.nationality} size="w-3.5 h-3.5" />
+                  <Flag src={basicInfo.primaryTeamFlag} name={basicInfo.nationality} size="w-4 h-4" />
                 ) : (
-                  <Activity className="w-3 h-3 text-sky-600" />
+                  <Activity className="w-3.5 h-3.5 text-sky-600" />
                 )}
-                <span>
+                <span className="font-mono font-bold tracking-wide">
                   {basicInfo.primaryTeamCode || basicInfo.nationality}
                 </span>
               </div>
 
               {basicInfo.age && (
-                <span className="md-tag md-tag-mute font-mono">
+                <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-white/85 border border-neutral-200 shadow-xs font-mono font-bold text-black">
                   AGE: {basicInfo.age}
                 </span>
               )}
 
-              <div className="md-tag md-tag-gold font-mono flex items-center gap-1">
-                <Zap className="w-3 h-3 text-[#1a1200] fill-[#1a1200]" />
-                <span>{basicInfo.headerRole}</span>
-              </div>
+              {basicInfo.headerRole && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100/90 border border-amber-300/70 text-[#451a03] font-mono font-bold">
+                  <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+                  <span className="uppercase">{basicInfo.headerRole}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Tab Navigation Bar */}
-        <div className="flex items-center gap-2 px-6 md:px-10 border-t border-neutral-200 bg-black/40 overflow-x-auto scrollbar-none pt-2">
-          {[
-            { id: 'overview', label: 'Overview' },
-            { id: 'matches', label: 'Matches' },
-            { id: 'news', label: 'Photos & Media' },
-          ].map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`md-tab ${active ? 'md-tab-active' : ''}`}
-              >
-                <span className="md-tab-inner">{tab.label}</span>
-              </button>
-            );
-          })}
+        {/* Clean Integrated Tab Navigation Bar */}
+        <div className="relative z-10 px-4 md:px-10 pb-3 pt-1">
+          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/85 border border-neutral-200/80 shadow-xs overflow-x-auto max-w-full scrollbar-none">
+            {[
+              { id: 'overview', label: 'Overview', icon: BarChart3 },
+              { id: 'matches', label: 'Matches', icon: Award },
+              { id: 'news', label: 'Photos & Media', icon: Camera },
+            ].map((tab) => {
+              const active = activeTab === tab.id;
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-hud font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
+                    active
+                      ? 'bg-[#0f172a] text-white shadow-sm'
+                      : 'text-neutral-600 hover:text-black hover:bg-neutral-100/80'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -299,7 +336,7 @@ export default function PlayerDetail() {
           {/* Main Title */}
           <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
             <h2 className="font-display text-2xl md:text-3xl tracking-wide text-black">
-              {basicInfo.name} // CAREER INTELLIGENCE & FORM
+              {basicInfo.name}
             </h2>
           </div>
 
